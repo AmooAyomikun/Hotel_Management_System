@@ -62,6 +62,8 @@ INSTALLED_APPS = [
     'import_export',
     'crispy_forms',
     'taggit',
+    'cloudinary',
+    'cloudinary_storage',
 ]
 
 TAGGIT_CASE_INSENSITIVE = True
@@ -164,6 +166,15 @@ MEDIA_URL = '/media/'
 
 # Uploaded media stays inside backend/
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Cloudinary — used for media storage on production
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': env('CLOUDINARY_CLOUD_NAME'),
+    'API_KEY': env('CLOUDINARY_API_KEY'),
+    'API_SECRET': env('CLOUDINARY_API_SECRET'),
+}
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 
 
