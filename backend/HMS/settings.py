@@ -36,6 +36,8 @@ SECRET_KEY = 'django-insecure-19kcke25)vr!-su9=n6b387dufjyfrn=(#%d=xmynzu0jkex$y
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", default=False)
 
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
+
 
 # Application definition
 
