@@ -34,9 +34,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-19kcke25)vr!-su9=n6b387dufjyfrn=(#%d=xmynzu0jkex$y'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = ["*"]
+DEBUG = env.bool("DEBUG", default=False)
 
 
 # Application definition
@@ -67,7 +65,6 @@ INSTALLED_APPS = [
 ]
 
 TAGGIT_CASE_INSENSITIVE = True
-DEBUG = True
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

@@ -7,7 +7,7 @@
         <meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Hotel Management System</title>
-        <base href = "{% static '/' %}"
+        {% comment %} base href removed — it was redirecting all relative links to /static/ {% endcomment %}
 
     
 
@@ -59,7 +59,7 @@
                     <div class="container">
                         <div class="utf_left_side">
                             <div id="logo">
-                                <a href="index_1.html"><img src="{% static 'images/logoo.png' %}" alt="" /></a>
+                                <a href="{% url 'hotel:index' %}"><img src="{% static 'images/logoo.png' %}" alt="" /></a>
                             </div>
                             <div class="mmenu-trigger">
                                 <button class="hamburger utfbutton_collapse" type="button">
@@ -70,9 +70,9 @@
                             </div>
                             <nav id="navigation" class="style_one">
                                 <ul id="responsive">
-                                    <li><a class="current" href="/">Home</a></li>
+                                    <li><a class="current" href="{% url 'hotel:index' %}">Home</a></li>
                                     <li>
-                                        <a href="#">Hotels</a>
+                                        <a href="{% url 'hotel:index' %}">Hotels</a>
                                         {% comment %} <ul>
                                             <li><a href="#">Ilaju Hotel</a></li>
                                             <li><a href="#">Ilaju Hotel</a></li>
