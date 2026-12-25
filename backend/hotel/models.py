@@ -120,7 +120,9 @@ from django.utils.text import slugify
 GEOAPIFY_API_KEY = 'b6c977ce7ff54985a263958fcb4ca782'
 
 def geocode_address(address):
-    url = f'https://api.geoapify.com/v1/geocode/search?text={address}&apiKey={b6c977ce7ff54985a263958fcb4ca782}'
+    from django.conf import settings
+    api_key = settings.GEOAPIFY_API_KEY
+    url = f'https://api.geoapify.com/v1/geocode/search?text={address}&apiKey={api_key}'
     response = requests.get(url)
     data = response.json()
     
@@ -264,7 +266,7 @@ class RoomType(models.Model):
         verbose_name_plural = "RoomType"
 
     def rooms_count(self):
-        Room.objects.filter(room_type=self).count()
+        return Room.objects.filter(room_type=self).count()
 
     # def save(self, *args, **kwargs):
     #     if not self.slug:

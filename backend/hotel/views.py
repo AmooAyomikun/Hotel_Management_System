@@ -60,8 +60,7 @@ def hotel_detail(request, slug):
         "reviews":reviews,
         "all_reviews":all_reviews,
      }
-    return render(request, 'hotel/hotel_detail.html', {'hotel': hotel})
-    # return render(request, "hotel/hotel_detail.html", context)
+    return render(request, 'hotel/hotel_detail.html', context)
 
 
 def room_type_detail(request, slug, rt_slug):
@@ -314,8 +313,8 @@ def payment_success(request, booking_id):
 
                 noti.save()
 
-                if 'selection_data_obj'  in request.session:
-                    del request.session['selection_data_onj']
+                if 'selection_data_obj' in request.session:
+                    del request.session['selection_data_obj']
 
             else:
                 messages.success(request, "Payment made already, thanks for your patronage")
@@ -329,7 +328,7 @@ def payment_success(request, booking_id):
     return render (request, "hotel/payment_success.html", context)
 
 def payment_failed(request, booking_id):
-   return render (request, "hotel/payment_failed_html")
+   return render(request, "hotel/payment_failed_html.html")
 
 @csrf_exempt
 def update_room_status(request):

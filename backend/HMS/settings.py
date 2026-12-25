@@ -147,7 +147,7 @@ USE_I18N = True
 
 USE_TZ = True
 
-GEOAPIFY_API_KEY = 'b6c977ce7ff54985a263958fcb4ca782'
+GEOAPIFY_API_KEY = env("GEOAPIFY_API_KEY")
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
