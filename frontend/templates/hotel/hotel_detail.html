@@ -23,7 +23,7 @@
                             <span><i class="fa fa-envelop"></i>{{hotel.email}}</span> <br>
                         
                             <div class="utf_star_rating_section" data-rating="4.5">
-                                <div class="utf_counter_star_rating"> ({{hotel.average_rating}}/5.0) / ({{hotel.rating_count}} Reviews)</div>
+                                <div class="utf_counter_star_rating"> ({{hotel.average_rating|default:"0"}}/5.0) / ({{hotel.rating_count}} Reviews)</div>
                             </div>
 
                             <ul class="listing_item_social">
@@ -154,7 +154,7 @@
                             <div class="row">
                                 <div class="col-lg-3">
                                     <div id="review_summary">
-                                        <strong>{{hotel.average_rating}}</strong>
+                                        <strong>{{hotel.average_rating|default:"0"}}</strong>
                                         <em> Reviews</em>
                                         <small>Out of {{hotel.rating_count}} Reviews</small>
                                     </div>
@@ -330,20 +330,22 @@
                             <li>Sunday <span>09:00 AM - 10:00 PM</span></li>
                         </ul>
                     </div>
+                    {% for coupon in hotel.booking_set.first.coupons.all %}
                     <div class="opening-hours margin-top-35">
-                        <div class="utf_coupon_widget" style="background-image: url(images/coupon-bg-1.jpg);">
+                        <div class="utf_coupon_widget" style="background-image: url({% static 'images/coupon-bg-1.jpg' %});">
                             <div class="utf_coupon_overlay"></div>
                             <a href="#" class="utf_coupon_top">
-                                <h3>Book Now & Get 50% Discount</h3>
-                                <div class="utf_coupon_expires_date">Date of Expires 05/08/2022</div>
-                                <div class="utf_coupon_used"><strong>How to use?</strong> Just show us this coupon on a screen</div>
+                                <h3>Book Now & Get {{ coupon.discount }}% Discount</h3>
+                                <div class="utf_coupon_expires_date">Valid until {{ coupon.valid_to }}</div>
+                                <div class="utf_coupon_used"><strong>How to use?</strong> Enter the code at checkout</div>
                             </a>
                             <div class="utf_coupon_bottom">
                                 <p>Coupon Code</p>
-                                <div class="utf_coupon_code">DL76T</div>
+                                <div class="utf_coupon_code">{{ coupon.code }}</div>
                             </div>
                         </div>
                     </div>
+                    {% endfor %}
 
                     <div class="utf_box_widget opening-hours margin-top-35">
                         <h3><i class="sl sl-icon-envelope-open"></i> Sidebar Form</h3>
@@ -366,64 +368,57 @@
                         </form>
                     </div>
                     <div class="utf_box_widget opening-hours margin-top-35">
-                        <h3><i class="sl sl-icon-info"></i> Google AdSense</h3>
-                        <span><img src="images/google_adsense.jpg" alt="" /></span>
+                        <h3><i class="sl sl-icon-picture"></i> Hotel Gallery</h3>
+                        <div class="row">
+                            {% for img in hotel.hotel_gallery.all %}
+                            <div class="col-md-6 margin-bottom-10">
+                                <a href="{{ img.image.url }}" class="utf_gallery">
+                                    <img src="{{ img.image.url }}" alt="{{ hotel.name }}" style="width:100%; height:80px; object-fit:cover; border-radius:4px;">
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="col-md-12">
+                                <p style="color:#999;">No gallery images yet.</p>
+                            </div>
+                            {% endfor %}
+                        </div>
                     </div>
                     <div class="utf_box_widget margin-top-35">
-                        <h3><i class="sl sl-icon-phone"></i> Quick Contact to Help?</h3>
-                        <p>Excepteur sint occaecat non proident, sunt in culpa officia deserunt mollit anim id est laborum.</p>
-                        <ul class="utf_social_icon rounded">
-                            <li><a class="facebook" href="#"><i class="icon-facebook"></i></a></li>
-                            <li><a class="twitter" href="#"><i class="icon-twitter"></i></a></li>
-                            <li><a class="gplus" href="#"><i class="icon-gplus"></i></a></li>
-                            <li><a class="linkedin" href="#"><i class="icon-linkedin"></i></a></li>
-                            <li><a class="instagram" href="#"><i class="icon-instagram"></i></a></li>
+                        <h3><i class="sl sl-icon-phone"></i> Quick Contact</h3>
+                        <p>Get in touch with {{ hotel.name }} directly.</p>
+                        <ul class="utf_listing_detail_sidebar">
+                            <li><i class="sl sl-icon-phone"></i> {{ hotel.mobile }}</li>
+                            <li><i class="fa fa-envelope-o"></i> <a href="mailto:{{ hotel.email }}">{{ hotel.email }}</a></li>
+                            <li><i class="sl sl-icon-map"></i> {{ hotel.address }}</li>
                         </ul>
-                        <a class="utf_progress_button button fullwidth_block margin-top-5" href="contact.html">Contact Us</a>
+                        <a class="utf_progress_button button fullwidth_block margin-top-5" href="mailto:{{ hotel.email }}">Email Hotel</a>
                     </div>
                     <div class="utf_box_widget listing-share margin-top-35 margin-bottom-40 no-border">
                         <h3><i class="sl sl-icon-pin"></i> Bookmark Listing</h3>
-                        <span>1275 People Bookmarked Listings</span>
-                        <button class="like-button"><span class="like-icon"></span> Login to Bookmark Listing</button>
-                        <ul class="utf_social_icon rounded margin-top-35">
-                            <li><a class="facebook" href="#"><i class="icon-facebook"></i></a></li>
-                            <li><a class="twitter" href="#"><i class="icon-twitter"></i></a></li>
-                            <li><a class="gplus" href="#"><i class="icon-gplus"></i></a></li>
-                            <li><a class="linkedin" href="#"><i class="icon-linkedin"></i></a></li>
-                            <li><a class="instagram" href="#"><i class="icon-instagram"></i></a></li>
-                        </ul>
+                        <span>{{ hotel.bookmark_set.count }} People Bookmarked this Hotel</span>
+                        {% if user.is_authenticated %}
+                            <button data-hotel="{{ hotel.id }}" class="like-button add-to-bookmark-{{ hotel.id }}" id="add-to-bookmark">
+                                <span class="like-icon"></span>
+                                {% if bookmark %}Remove Bookmark{% else %}Bookmark this Hotel{% endif %}
+                            </button>
+                        {% else %}
+                            <a href="{% url 'userauths:sign-in' %}" class="button fullwidth_block margin-top-5">Login to Bookmark</a>
+                        {% endif %}
                         <div class="clearfix"></div>
                     </div>
                     <div class="utf_box_widget opening-hours review-avg-wrapper margin-top-35">
-                        <h3><i class="sl sl-icon-star"></i> Rating Average </h3>
+                        <h3><i class="sl sl-icon-star"></i> Rating Average</h3>
                         <div class="box-inner">
                             <div class="rating-avg-wrapper text-theme clearfix">
-                                <div class="rating-avg">4.8</div>
+                                <div class="rating-avg">{{ hotel.average_rating|default:"0" }}</div>
                                 <div class="rating-after">
                                     <div class="rating-mode">/5 Average</div>
-
                                 </div>
                             </div>
                             <div class="ratings-avg-wrapper">
                                 <div class="ratings-avg-item">
-                                    <div class="rating-label">Quality</div>
-                                    <div class="rating-value text-theme">5.0</div>
-                                </div>
-                                <div class="ratings-avg-item">
-                                    <div class="rating-label">Location</div>
-                                    <div class="rating-value text-theme">4.5</div>
-                                </div>
-                                <div class="ratings-avg-item">
-                                    <div class="rating-label">Space</div>
-                                    <div class="rating-value text-theme">3.5</div>
-                                </div>
-                                <div class="ratings-avg-item">
-                                    <div class="rating-label">Service</div>
-                                    <div class="rating-value text-theme">4.0</div>
-                                </div>
-                                <div class="ratings-avg-item">
-                                    <div class="rating-label">Price</div>
-                                    <div class="rating-value text-theme">5.0</div>
+                                    <div class="rating-label">Total Reviews</div>
+                                    <div class="rating-value text-theme">{{ hotel.rating_count }}</div>
                                 </div>
                             </div>
                         </div>
