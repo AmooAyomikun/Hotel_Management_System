@@ -5,7 +5,13 @@
 <div class="clearfix"></div>
         <div id="utf_listing_gallery_part" class="utf_listing_section">
             <div class="utf_listing_slider utf_gallery_container margin-bottom-0">
-                
+
+                <!-- Always show the main hotel image first -->
+                {% if hotel.image %}
+                <a href="{{hotel.image.url}}" data-background-image="{{hotel.image.url}}" class="item utf_gallery"></a>
+                {% endif %}
+
+                <!-- Then show any additional gallery images -->
                 {% for hotel_gallery in hotel.hotel_gallery.all %}
                 <a href="{{hotel_gallery.image.url}}" data-background-image="{{hotel_gallery.image.url}}" class="item utf_gallery"></a>
                 {% endfor %}
@@ -18,9 +24,9 @@
                     <div id="titlebar" class="utf_listing_titlebar">
                         <div class="utf_listing_titlebar_title">
                             <h2>{{hotel.name}}</h2><br>
-                            <span><i class="fa fa-map-market"></i>{{hotel.address}}</span> <br>
-                            <span><i class="fa fa-phone"></i>{{hotel.mobile}}</span> <br>
-                            <span><i class="fa fa-envelop"></i>{{hotel.email}}</span> <br>
+                            <span><i class="fa fa-map-marker"></i> {{hotel.address}}</span> <br>
+                            <span><i class="fa fa-phone"></i> {{hotel.mobile}}</span> <br>
+                            <span><i class="fa fa-envelope"></i> {{hotel.email}}</span> <br>
                         
                             <div class="utf_star_rating_section" data-rating="4.5">
                                 <div class="utf_counter_star_rating"> ({{hotel.average_rating|default:"0"}}/5.0) / ({{hotel.rating_count}} Reviews)</div>
