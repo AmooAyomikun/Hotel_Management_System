@@ -19,8 +19,7 @@ backend/media/
 # Environment variables — NEVER commit secrets
 backend/.env
 
-# Static images and stock photos (large binaries, served separately)
-frontend/static/images/
+# Static images and stock photos — only exclude the Stock Images folder
 frontend/static/Stock Images/
 
 # IDE
