@@ -4,20 +4,24 @@
 
 <div class="clearfix"></div>
         <div id="utf_listing_gallery_part" class="utf_listing_section">
+            {% with total_images=hotel.hotel_gallery.all.count %}
+            {% if total_images >= 1 %}
+            <!-- Full slider when multiple gallery images exist -->
             <div class="utf_listing_slider utf_gallery_container margin-bottom-0">
-
-                <!-- Always show the main hotel image first -->
                 {% if hotel.image %}
                 <a href="{{hotel.image.url}}" data-background-image="{{hotel.image.url}}" class="item utf_gallery" style="display:block;"></a>
                 {% endif %}
-
-                <!-- Then show any additional gallery images -->
                 {% for hotel_gallery in hotel.hotel_gallery.all %}
                 <a href="{{hotel_gallery.image.url}}" data-background-image="{{hotel_gallery.image.url}}" class="item utf_gallery" style="display:block;"></a>
                 {% endfor %}
-
             </div>
-        </div>
+            {% elif hotel.image %}
+            <!-- Single image fallback — no slider needed -->
+            <div class="utf_gallery_container" style="width:100%; height:450px; background-image:url('{{hotel.image.url}}'); background-size:cover; background-position:center;">
+                <a href="{{hotel.image.url}}" class="utf_gallery" style="display:block; width:100%; height:100%;"></a>
+            </div>
+            {% endif %}
+            {% endwith %}
         <div class="container">
             <div class="row utf_sticky_main_wrapper">
                 <div class="col-lg-8 col-md-8">
