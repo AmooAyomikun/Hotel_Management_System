@@ -430,13 +430,13 @@
             }]
         });
         $('.utf_listing_slider').slick({
-            centerMode: true,
-            centerPadding: '20%',
+            centerMode: false,
+            centerPadding: '0',
             slidesToShow: 1,
             responsive: [{
                 breakpoint: 1367,
                 settings: {
-                    centerPadding: '15%'
+                    centerPadding: '0'
                 }
             }, {
                 breakpoint: 1025,
