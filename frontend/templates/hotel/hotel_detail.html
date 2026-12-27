@@ -8,12 +8,12 @@
 
                 <!-- Always show the main hotel image first -->
                 {% if hotel.image %}
-                <a href="{{hotel.image.url}}" data-background-image="{{hotel.image.url}}" class="item utf_gallery"></a>
+                <a href="{{hotel.image.url}}" data-background-image="{{hotel.image.url}}" class="item utf_gallery" style="display:block;"></a>
                 {% endif %}
 
                 <!-- Then show any additional gallery images -->
                 {% for hotel_gallery in hotel.hotel_gallery.all %}
-                <a href="{{hotel_gallery.image.url}}" data-background-image="{{hotel_gallery.image.url}}" class="item utf_gallery"></a>
+                <a href="{{hotel_gallery.image.url}}" data-background-image="{{hotel_gallery.image.url}}" class="item utf_gallery" style="display:block;"></a>
                 {% endfor %}
 
             </div>
