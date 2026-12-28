@@ -313,8 +313,10 @@
                     <div class="utf_box_widget margin-top-35">
                         <h3><i class="sl sl-icon-phone"></i> Contact Info</h3>
                         <div class="utf_hosted_by_user_title">
-                            {% if hotel.user.profile.image %}
+                            {% if hotel.user.profile.image and hotel.user.profile.image.name != 'default.jpg' %}
                             <a href="#" class="utf_hosted_by_avatar_listing"><img src="{{ hotel.user.profile.image.url }}" alt=""></a>
+                            {% else %}
+                            <a href="#" class="utf_hosted_by_avatar_listing"><img src="{% static 'images/dashboard-avatar.jpg' %}" alt=""></a>
                             {% endif %}
                             <h4><a href="#">{{ hotel.user.profile.full_name|default:hotel.user.username }}</a>
                                 <span>Hotel Owner</span>

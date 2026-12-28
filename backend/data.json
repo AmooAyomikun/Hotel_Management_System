@@ -1,0 +1,48 @@
+[
+{
+  "model": "userauths.user",
+  "fields": {
+    "password": "pbkdf2_sha256$870000$3qqfKdCMhDV165RfYml2RD$vrmZkwyFDGUyHZpe//BX1s7Pm0I/DgSK0wnnobrUVgg=",
+    "last_login": "2026-12-24T22:48:02.609Z",
+    "is_superuser": true,
+    "first_name": "",
+    "last_name": "",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-24T21:33:35.931Z",
+    "full_name": null,
+    "username": "Amoo",
+    "email": "amooquadri@gmail.com",
+    "phone": null,
+    "gender": "Other",
+    "otp": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "userauths.profile",
+  "pk": 1,
+  "fields": {
+    "pid": "xo27m6u",
+    "image": "default.jpg",
+    "user": [
+      "amooquadri@gmail.com"
+    ],
+    "full_name": null,
+    "phone": null,
+    "gender": "Other",
+    "country": null,
+    "city": null,
+    "state": null,
+    "address": null,
+    "identity_type": "Other",
+    "identity_image": "id.jpg",
+    "facebook": null,
+    "twitter": null,
+    "wallet": "0.00",
+    "verified": false,
+    "date": "2026-12-24T21:33:36.263Z"
+  }
+}
+]
