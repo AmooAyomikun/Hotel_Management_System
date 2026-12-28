@@ -32,9 +32,10 @@ from hotel.management.commands.update_coordinates import geocode_address
 def index(request):
     hotels = Hotel.objects.filter(status="Live")
     context = {
-        "hotels":hotels
+        "hotels": hotels,
+        "address": "",
     }
-    return render(request, "hotel/hotel.html",  context)
+    return render(request, "hotel/hotel.html", context)
 
 # Create your views here.
 
@@ -714,11 +715,38 @@ from hotel.management.commands.update_coordinates import geocode_address
 from geopy.distance import geodesic
 
 def search_hotels_view(request):
-    address = request.GET.get('address', '')
+    address = request.GET.get('address', '').strip()
     hotels = Hotel.objects.filter(status="Live")
 
     if address:
-        hotels = hotels.filter(address__icontains=address)
+        # Step 1 — text match first (fast, no API call)
+        text_results = hotels.filter(address__icontains=address)
+
+        if text_results.exists():
+            hotels = text_results
+        else:
+            # Step 2 — geocode the address and find hotels within ~20km radius
+            try:
+                lat, lon = geocode_address(address)
+                if lat and lon:
+                    # Filter hotels that have coordinates stored
+                    hotels_with_coords = hotels.exclude(latitude__isnull=True).exclude(longitude__isnull=True)
+
+                    nearby_ids = []
+                    for hotel in hotels_with_coords:
+                        distance = calculate_distance(lat, lon, hotel.latitude, hotel.longitude)
+                        if distance <= 20000:  # 20km radius
+                            nearby_ids.append(hotel.id)
+
+                    if nearby_ids:
+                        hotels = Hotel.objects.filter(id__in=nearby_ids, status="Live")
+                    else:
+                        hotels = Hotel.objects.none()
+                else:
+                    hotels = Hotel.objects.none()
+            except Exception:
+                # If Geoapify fails (network error, quota exceeded etc.), fall back to empty
+                hotels = Hotel.objects.none()
 
     context = {
         'hotels': hotels,
