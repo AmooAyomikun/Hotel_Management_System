@@ -3488,9 +3488,15 @@ a.button.utf_add_review-btn i {
 .utf_listing_slider .item {
     position: relative;
     background-size: cover;
-    background-position: 50%;
+    background-position: center center;
+    background-repeat: no-repeat;
     height: 40vh;
     min-height: 400px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    image-rendering: -webkit-optimize-contrast;
 }
 
 .utf_listing_slider,
