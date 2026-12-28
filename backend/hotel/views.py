@@ -1,4 +1,4 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from hotel.models import Hotel, Booking, ActivityLog, StaffOnDuty, Room, RoomType, HotelGallery, HotelFeatures, Notification, HotelFaqs, Coupon, Bookmark, Review
 from django.contrib import messages
 from django.http import JsonResponse
@@ -39,7 +39,7 @@ def index(request):
 # Create your views here.
 
 def hotel_detail(request, slug):
-    hotel = Hotel.objects.get(status="Live", slug=slug)
+    hotel = get_object_or_404(Hotel, status="Live", slug=slug)
 
     if request.user.is_authenticated:
         bookmark = Bookmark.objects.filter(user=request.user, hotel=hotel)
@@ -50,22 +50,25 @@ def hotel_detail(request, slug):
 
     try:
         reviews = Review.objects.filter(user=request.user, hotel=hotel)
-    except:
+    except Exception:
         reviews = None
-    
+
+    room_types = RoomType.objects.filter(hotel=hotel)
 
     context = {
-        "hotel":hotel,
-        "bookmark":bookmark,
-        "reviews":reviews,
-        "all_reviews":all_reviews,
-     }
+        "hotel": hotel,
+        "bookmark": bookmark,
+        "reviews": reviews,
+        "all_reviews": all_reviews,
+        "room_types": room_types,
+        "public_coupons": Coupon.objects.filter(make_public=True, active=True),
+    }
     return render(request, 'hotel/hotel_detail.html', context)
 
 
 def room_type_detail(request, slug, rt_slug):
-    hotel = Hotel.objects.get(status="Live", slug=slug)
-    room_type = RoomType.objects.get(hotel=hotel, slug=rt_slug)
+    hotel = get_object_or_404(Hotel, status="Live", slug=slug)
+    room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
     rooms = Room.objects.filter(room_type=room_type, is_available=True)
 
     id = request.GET.get("hotel-id")
@@ -143,15 +146,12 @@ def selected_rooms(request):
                 full_name=full_name,
                 email=email,
                 phone=phone,
-                user=request.user or None,
-                payment_status = "Processing",
+                user=request.user if request.user.is_authenticated else None,
+                payment_status="processing",
             )
 
             if request.user.is_authenticated:
                 booking.user = request.user
-                booking.save()
-            else:
-                booking.user = None
                 booking.save()
 
             for h_id, item in request.session['selection_data_obj'].items():
@@ -159,12 +159,9 @@ def selected_rooms(request):
                 room = Room.objects.get(id=room_id)
                 booking.room.add(room)
 
-                room_count += 1
                 days = total_days
                 price = room_type.price
-
-                room_price = price * room_count
-                total = room_price * days
+                total += float(price) * days
 
             booking.total += float(total)
             booking.before_discount += float(total)
@@ -286,46 +283,51 @@ def checkout(request, booking_id):
     return render(request, "hotel/checkout.html", context)
 
 def payment_success(request, booking_id):
+    booking = None
     success_id = request.GET.get('success_id')
     booking_total = request.GET.get('booking_total')
+
+    try:
+        booking = Booking.objects.get(booking_id=booking_id)
+    except Booking.DoesNotExist:
+        messages.error(request, "Booking not found.")
+        return redirect("hotel:index")
 
     if success_id and booking_total:
         success_id = success_id.rstrip("/")
         booking_total = booking_total.rstrip("/")
 
-        booking = Booking.objects.get(booking_id = booking_id, success_id = success_id)
+        try:
+            booking = Booking.objects.get(booking_id=booking_id, success_id=success_id)
+        except Booking.DoesNotExist:
+            messages.error(request, "Invalid booking reference.")
+            return redirect("hotel:index")
 
         if booking.total == Decimal(booking_total):
-            print("Booking total matched")
             if booking.payment_status == "processing":
                 booking.payment_status = "paid"
                 booking.is_active = True
                 booking.save()
 
-                noti = Notification.objects.create(
-                    booking=booking,
-                    type = "Booking Confirmed"
-                )
+                # Only create a notification if the user is authenticated
                 if request.user.is_authenticated:
-                    noti.user = request.user
-                else:
-                    noti.user = None
-
-                noti.save()
+                    Notification.objects.create(
+                        booking=booking,
+                        user=request.user,
+                        type="Booking Confirmed",
+                    )
 
                 if 'selection_data_obj' in request.session:
                     del request.session['selection_data_obj']
-
             else:
-                messages.success(request, "Payment made already, thanks for your patronage")
-                # return redirect("/")
+                messages.success(request, "Payment already processed — thanks for your patronage.")
         else:
-            messages.error(request,"Error: Payment manipulation detected")
+            messages.error(request, "Error: Payment amount mismatch detected.")
 
     context = {
-        "booking":booking
+        "booking": booking
     }
-    return render (request, "hotel/payment_success.html", context)
+    return render(request, "hotel/payment_success.html", context)
 
 def payment_failed(request, booking_id):
    return render(request, "hotel/payment_failed_html.html")
@@ -435,7 +437,7 @@ def hotelier_add_hotel(request):
             hotel.save()
             form.save_m2m()  
             messages.success(request, 'Hotel added successfully!')
-            return redirect('index')  # Replace with your actual redirect target
+            return redirect('hotel:index')
         else:
             messages.error(request, 'Error adding hotel. Please check the form.')
     else:
@@ -713,38 +715,11 @@ from geopy.distance import geodesic
 
 def search_hotels_view(request):
     address = request.GET.get('address', '')
-    hotels = Hotel.objects.filter(address__icontains=address) if address else Hotel.objects.all()
-    
-    if not hotels.exists() and address:
-        lat, lon = geocode_address(address)
-        
-        if lat and lon:
-            nearest_hotel = find_nearest_hotel(lat, lon)
-            if nearest_hotel:
-                hotels = [{
-                    'name': nearest_hotel.name,
-                    'address': nearest_hotel.address,
-                    'reviews': 'N/A',
-                    'rating': 'N/A',
-                    'distance': calculate_distance(lat, lon, nearest_hotel.latitude, nearest_hotel.longitude),
-                    'image': nearest_hotel.image.url if nearest_hotel.image else None,
-                    'slug': nearest_hotel.slug  # Add the slug for linking to detail page
-                }]
-            else:
-                hotels = []
-        else:
-            hotels = []
-    else:
-        hotels = [{
-            'name': hotel.name,
-            'address': hotel.address,
-            'reviews': 'N/A',
-            'rating': 'N/A',
-            'distance': 0,
-            'image': hotel.image.url if hotel.image else None,
-            'slug': hotel.slug  # Add the slug for linking to detail page
-        } for hotel in hotels]
-    
+    hotels = Hotel.objects.filter(status="Live")
+
+    if address:
+        hotels = hotels.filter(address__icontains=address)
+
     context = {
         'hotels': hotels,
         'address': address,

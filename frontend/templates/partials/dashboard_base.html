@@ -49,7 +49,7 @@
             <div id="header" class="not-sticky">
                 <div class="container">
                     <div class="utf_left_side">
-                        <div id="logo"> <a href=""><img src="" alt=""></a> <a href="" class="dashboard-logo"><img src="{% static 'images/logo2.png' %}" alt=""></a> </div>
+                        <div id="logo"> <a href="{% url 'hotel:index' %}"><img src="{% static 'images/logo.png' %}" alt="HMS"></a> <a href="{% url 'user_dashboard:dashboard' %}" class="dashboard-logo"><img src="{% static 'images/logo2.png' %}" alt=""></a> </div>
                         <div class="mmenu-trigger">
                             <button class="hamburger utfbutton_collapse" type="button">
                                 <span class="utf_inner_button_box">
@@ -59,7 +59,7 @@
                         </div>
                         <nav id="navigation" class="style_one">
                             <ul id="responsive">
-                                <li><a href=""> <i class="bi bi-grid"></i> Dashboard</a></li>
+                                <li><a href="{% url 'user_dashboard:dashboard' %}"> <i class="bi bi-grid"></i> Dashboard</a></li>
                             </ul>
                         </nav>
                         <div class="clearfix"></div>
@@ -90,7 +90,7 @@
                                     
                                     {% if noti %}
                                         <div class="dashboard_notify_bottom text-center pad-tb-20">
-                                            <a href="{% url 'dashboard:notifications' %}">View All Notifications</a>
+                                            <a href="{% url 'user_dashboard:notifications' %}">View All Notifications</a>
                                         </div>
                                     {% endif %}
                                 </div>
@@ -98,13 +98,13 @@
                             <div class="utf_user_menu">
                                 <div class="utf_user_name"><span><img src="{{request.user.profile.image.url}}" alt=""></span>Hi, {{request.user.username|title}}!</div>
                                 <ul>
-                                    <li><a href="">Dashboard</a></li>
-                                    <li><a href=""> My Profile</a></li>
-                                    <li><a href="">Boking</a></li>
-                                    <li><a href="">Wallet</a></li>
-                                    <li><a href="">Bookmarks</a></li>
-                                    <li><a href="">Notifications</a></li>
-                                    <li><a href="">Logout</a></li>
+                                    <li><a href="{% url 'user_dashboard:dashboard' %}">Dashboard</a></li>
+                                    <li><a href="{% url 'user_dashboard:profile' %}">My Profile</a></li>
+                                    <li><a href="{% url 'user_dashboard:bookings' %}">Bookings</a></li>
+                                    <li><a href="{% url 'user_dashboard:wallet' %}">Wallet</a></li>
+                                    <li><a href="{% url 'user_dashboard:bookmark' %}">Bookmarks</a></li>
+                                    <li><a href="{% url 'user_dashboard:notifications' %}">Notifications</a></li>
+                                    <li><a href="{% url 'userauths:sign-out' %}">Logout</a></li>
                                 </ul>
                             </div>
                         </div>

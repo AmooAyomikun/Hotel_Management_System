@@ -98,7 +98,7 @@
                               <!-- <option value="{{room_type|lower}}">{{room_type}}</option> -->
                               <option value="{{room_type|lower}}">{{room_type}}</option>
 
-                              {% for r in hotel.hotel_room_types %}
+                              {% for r in hotel.hotel_room_types() %}
                                   <option value="{{r.slug}}">{{r.type}}</option>
                               {% endfor %}
                             </select>

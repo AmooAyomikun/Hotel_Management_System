@@ -1,62 +1,187 @@
-
-
 {% extends 'partials/base.html' %}
 {% load static %}
 
 {% block content %}
-    <div class="fullwidth_block search_categorie_block">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <h3 class="headline_part centered margin-top-75 margin-bottom-45">Sign Up <span>Hi there! Create a free account today.</span></h3>
-                </div>
+<div class="fullwidth_block search_categorie_block">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="headline_part centered margin-top-75 margin-bottom-45">
+                    Create Account <span>Hi there! Join us today — it's free.</span>
+                </h3>
             </div>
         </div>
-
-        <div class="col-md-12">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-6 col-sm-6 col-xs-12">
-                        <div class="category_container_item_part card">
-                            <div class="utf_signin_form style_one">
-                                <ul class="utf_tabs_nav">
-                                    <!-- <li class=""><a href="#tab1">Log In</a></li> -->
-                                </ul>
-                                <div class="tab_container alt">
-                                    <div class="tab_content" id="tab2" >
-                                        <form method="POST" class="register" >
-                                            {% csrf_token %}
-                                            {{form.as_p}}
-                                            {% comment %} {{form.full_name}}
-                                            {{form.username}}
-                                            {{form.email}}
-                                            {{form.phone}}
-                                            {{form.password1}}
-                                            {{form.password2}} {% endcomment %}
-                                            <input type="submit" class="button border fw margin-top-10" name="register" value="Register" />
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-        
-                    <div class="col-md-6 col-sm-6 col-xs-12">
-                        <div class="category_container_item_part">
-                            <a href="#" class="category_itfem_box">
-                                <img src="https://img.freepik.com/free-vector/tablet-login-concept-illustration_114360-7963.jpg?w=2000" style="width: 100%; height: 420px; object-fit: cover;" alt="" />
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
     </div>
-    <div class="clearfix"></div>
+
+    <div class="container margin-bottom-75">
+        <div class="row">
+
+            <!-- Form column -->
+            <div class="col-md-6 col-sm-12">
+                <div class="utf_signin_form style_one" style="padding: 35px 30px; background:#fff; border-radius:8px; box-shadow: 0 2px 20px rgba(0,0,0,0.08);">
+                    <h4 style="margin-bottom:25px; font-size:20px;">Register a new account</h4>
+
+                    {% if form.errors %}
+                    <div class="notification error" style="margin-bottom:20px; padding:12px 16px; background:#ffeaea; border-left:4px solid #e74c3c; border-radius:4px;">
+                        <strong>Please fix the errors below:</strong>
+                        <ul style="margin:8px 0 0 18px;">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li>{{ field.label }}: {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'userauths:sign-up' %}">
+                        {% csrf_token %}
+
+                        <!-- Full Name -->
+                        <div style="margin-bottom:16px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Full Name</label>
+                            <input
+                                type="text"
+                                name="full_name"
+                                placeholder="Enter your full name"
+                                value="{{ form.full_name.value|default:'' }}"
+                                style="width:100%; padding:12px 15px; border:1px solid {% if form.full_name.errors %}#e74c3c{% else %}#ddd{% endif %}; border-radius:4px; font-size:14px;"
+                                required
+                            >
+                            {% if form.full_name.errors %}
+                                <small style="color:#e74c3c;">{{ form.full_name.errors|join:", " }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Username -->
+                        <div style="margin-bottom:16px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Username</label>
+                            <input
+                                type="text"
+                                name="username"
+                                placeholder="Choose a username"
+                                value="{{ form.username.value|default:'' }}"
+                                style="width:100%; padding:12px 15px; border:1px solid {% if form.username.errors %}#e74c3c{% else %}#ddd{% endif %}; border-radius:4px; font-size:14px;"
+                                required
+                            >
+                            {% if form.username.errors %}
+                                <small style="color:#e74c3c;">{{ form.username.errors|join:", " }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Email -->
+                        <div style="margin-bottom:16px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Email Address</label>
+                            <input
+                                type="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                value="{{ form.email.value|default:'' }}"
+                                style="width:100%; padding:12px 15px; border:1px solid {% if form.email.errors %}#e74c3c{% else %}#ddd{% endif %}; border-radius:4px; font-size:14px;"
+                                required
+                            >
+                            {% if form.email.errors %}
+                                <small style="color:#e74c3c;">{{ form.email.errors|join:", " }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Phone -->
+                        <div style="margin-bottom:16px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Phone Number</label>
+                            <input
+                                type="tel"
+                                name="phone"
+                                placeholder="Enter your phone number"
+                                value="{{ form.phone.value|default:'' }}"
+                                style="width:100%; padding:12px 15px; border:1px solid {% if form.phone.errors %}#e74c3c{% else %}#ddd{% endif %}; border-radius:4px; font-size:14px;"
+                            >
+                            {% if form.phone.errors %}
+                                <small style="color:#e74c3c;">{{ form.phone.errors|join:", " }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Password -->
+                        <div style="margin-bottom:16px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Password</label>
+                            <div style="position:relative;">
+                                <input
+                                    type="password"
+                                    name="password1"
+                                    id="id_password1"
+                                    placeholder="Create a password"
+                                    style="width:100%; padding:12px 45px 12px 15px; border:1px solid {% if form.password1.errors %}#e74c3c{% else %}#ddd{% endif %}; border-radius:4px; font-size:14px;"
+                                    required
+                                >
+                                <span onclick="togglePassword('id_password1', 'eye1')" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; color:#999; user-select:none;">
+                                    <i id="eye1" class="fa fa-eye"></i>
+                                </span>
+                            </div>
+                            {% if form.password1.errors %}
+                                <small style="color:#e74c3c;">{{ form.password1.errors|join:", " }}</small>
+                            {% endif %}
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div style="margin-bottom:24px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Confirm Password</label>
+                            <div style="position:relative;">
+                                <input
+                                    type="password"
+                                    name="password2"
+                                    id="id_password2"
+                                    placeholder="Repeat your password"
+                                    style="width:100%; padding:12px 45px 12px 15px; border:1px solid {% if form.password2.errors %}#e74c3c{% else %}#ddd{% endif %}; border-radius:4px; font-size:14px;"
+                                    required
+                                >
+                                <span onclick="togglePassword('id_password2', 'eye2')" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; color:#999; user-select:none;">
+                                    <i id="eye2" class="fa fa-eye"></i>
+                                </span>
+                            </div>
+                            {% if form.password2.errors %}
+                                <small style="color:#e74c3c;">{{ form.password2.errors|join:", " }}</small>
+                            {% endif %}
+                        </div>
+
+                        <input type="submit" class="button border fw" value="Create Account" style="width:100%; padding:13px; font-size:15px;">
+
+                        <p style="text-align:center; margin-top:18px; font-size:14px; color:#666;">
+                            Already have an account? <a href="{% url 'userauths:sign-in' %}" style="font-weight:600;">Sign in here</a>
+                        </p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Image column -->
+            <div class="col-md-6 col-sm-12" style="display:flex; align-items:center; justify-content:center;">
+                <img
+                    src="https://img.freepik.com/free-vector/tablet-login-concept-illustration_114360-7963.jpg?w=2000"
+                    style="width:100%; max-width:480px; height:auto; border-radius:8px; object-fit:cover;"
+                    alt="Register illustration"
+                />
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+function togglePassword(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon  = document.getElementById(iconId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+</script>
+
+<div class="clearfix"></div>
 {% endblock content %}
-
-            
-
-
-            

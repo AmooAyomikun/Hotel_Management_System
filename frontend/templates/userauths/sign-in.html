@@ -1,60 +1,102 @@
-
-
 {% extends 'partials/base.html' %}
 {% load static %}
+
 {% block content %}
-    <div class="fullwidth_block search_categorie_block">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-12">
-                    <h3 class="headline_part centered margin-top-75 margin-bottom-45">Sign In <span>Welcome back, Login Now.</span></h3>
-                </div>
+<div class="fullwidth_block search_categorie_block">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="headline_part centered margin-top-75 margin-bottom-45">
+                    Sign In <span>Welcome back! Please log in to continue.</span>
+                </h3>
             </div>
         </div>
+    </div>
 
-        <div class="col-md-12">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-6 col-sm-6 col-xs-12">
-                        <div class="category_container_item_part card">
-                            <div class="utf_signin_form style_one">
-                                <ul class="utf_tabs_nav">
-                                    <!-- <li class=""><a href="#tab1">Log In</a></li> -->
-                                </ul>
-                                <div class="tab_container alt">
-                                    <div class="tab_content" id="tab2" style="display: none;">
-                                        <form method="POST" class="register">
-                                            {% csrf_token %}
-                                            <input type = "text" placeholder="Enter Email" name="email" id="">
-                                            <input type = "password" placeholder="Enter Password" name="password" id="">
-                                            {% comment %} {{form.full_name}}
-                                            {{form.username}}
-                                            {{form.email}}
-                                            {{form.phone}}
-                                            {{form.password1}}
-                                            {{form.password2}} {% endcomment %}
-                                            <input type="submit" class="button border fw margin-top-10" name="register" value="Register" />
-                                        </form>
-                                    </div>
-                                </div>
+    <div class="container margin-bottom-75">
+        <div class="row">
+
+            <!-- Form column -->
+            <div class="col-md-6 col-sm-12">
+                <div class="utf_signin_form style_one" style="padding: 35px 30px; background:#fff; border-radius:8px; box-shadow: 0 2px 20px rgba(0,0,0,0.08);">
+                    <h4 style="margin-bottom:25px; font-size:20px;">Log in to your account</h4>
+
+                    <form method="POST" action="{% url 'userauths:sign-in' %}">
+                        {% csrf_token %}
+
+                        <!-- Email -->
+                        <div style="margin-bottom:16px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Email Address</label>
+                            <input
+                                type="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                style="width:100%; padding:12px 15px; border:1px solid #ddd; border-radius:4px; font-size:14px;"
+                                required
+                                autofocus
+                            >
+                        </div>
+
+                        <!-- Password -->
+                        <div style="margin-bottom:8px;">
+                            <label style="font-size:13px; font-weight:600; margin-bottom:5px; display:block;">Password</label>
+                            <div style="position:relative;">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="id_signin_password"
+                                    placeholder="Enter your password"
+                                    style="width:100%; padding:12px 45px 12px 15px; border:1px solid #ddd; border-radius:4px; font-size:14px;"
+                                    required
+                                >
+                                <span onclick="toggleSignInPassword()" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); cursor:pointer; color:#999; user-select:none;">
+                                    <i id="signin_eye" class="fa fa-eye"></i>
+                                </span>
                             </div>
                         </div>
-                    </div>
-        
-                    <div class="col-md-6 col-sm-6 col-xs-12">
-                        <div class="category_container_item_part">
-                            <a href="#" class="category_itfem_box">
-                                <img src="https://img.freepik.com/free-vector/tablet-login-concept-illustration_114360-7963.jpg?w=2000" style="width: 100%; height: 420px; object-fit: cover;" alt="" />
-                            </a>
+
+                        <!-- Forgot password link -->
+                        <div style="text-align:right; margin-bottom:24px;">
+                            <a href="{% url 'user_dashboard:change_password' %}" style="font-size:13px; color:#8400ff;">Forgot your password?</a>
                         </div>
-                    </div>
+
+                        <input type="submit" class="button border fw" value="Sign In" style="width:100%; padding:13px; font-size:15px;">
+
+                        <p style="text-align:center; margin-top:18px; font-size:14px; color:#666;">
+                            Don't have an account? <a href="{% url 'userauths:sign-up' %}" style="font-weight:600;">Register here</a>
+                        </p>
+                    </form>
                 </div>
             </div>
+
+            <!-- Image column -->
+            <div class="col-md-6 col-sm-12" style="display:flex; align-items:center; justify-content:center;">
+                <img
+                    src="https://img.freepik.com/free-vector/tablet-login-concept-illustration_114360-7963.jpg?w=2000"
+                    style="width:100%; max-width:480px; height:auto; border-radius:8px; object-fit:cover;"
+                    alt="Login illustration"
+                />
+            </div>
+
         </div>
-        
     </div>
-    <div class="clearfix"></div>
+</div>
+
+<script>
+function toggleSignInPassword() {
+    const input = document.getElementById('id_signin_password');
+    const icon  = document.getElementById('signin_eye');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    }
+}
+</script>
+
+<div class="clearfix"></div>
 {% endblock content %}
-
-
-            

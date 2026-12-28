@@ -32,7 +32,7 @@
                             <span><i class="fa fa-phone"></i> {{hotel.mobile}}</span> <br>
                             <span><i class="fa fa-envelope"></i> {{hotel.email}}</span> <br>
                         
-                            <div class="utf_star_rating_section" data-rating="4.5">
+                            <div class="utf_star_rating_section" data-rating="{{hotel.average_rating|default:'0'}}">
                                 <div class="utf_counter_star_rating"> ({{hotel.average_rating|default:"0"}}/5.0) / ({{hotel.rating_count}} Reviews)</div>
                             </div>
 
@@ -107,13 +107,13 @@
                             <div class="utf_pricing_list_section">
                                 <h4>Select Pass</h4>
                                 <ul>
-                                    {% for r in hotel.hotel_room_types.all %}
+                                    {% for r in room_types %}
                                         <li>
                                             <h5>{{r.type}} </h5>
                                             <p><strong> Price : </strong> #{{r.price}}/Night </p>
                                             <p><strong>Room Capacity : </strong> {{r.room_capacity}} Persons</p>
                                             <p><strong>Number of Beds : </strong> {{r.number_of_beds}} Beds</p>
-                                            <p><a href="{% url 'hotel:room_type_detail' r.hotel.slug r.slug %}" style="border-bottom: 1px grey dashed"; margin-top: 10px;>View More</p>
+                                            <p><a href="{% url 'hotel:room_type_detail' r.hotel.slug r.slug %}" style="border-bottom: 1px dashed grey; margin-top: 10px;">View More</a></p>
                                             <span>₦{{r.price}}</span>
                                         </li>
                                     {% endfor %}
@@ -158,7 +158,7 @@
                         </div>
                     </div>
                     <div id="utf_listing_reviews" class="utf_listing_section">
-                        <h3 class="utf_listing_headline_part margin-top-75 margin-bottom-20">Reviews <span>{{hotel.rating_count.count}}</span></h3>
+                        <h3 class="utf_listing_headline_part margin-top-75 margin-bottom-20">Reviews <span>{{hotel.rating_count}}</span></h3>
                         <div class="clearfix"></div>
                         <div class="reviews-container">
                             <div class="row">
@@ -179,7 +179,7 @@
                                     <div class="utf_comment_content">
                                         <div class="utf_arrow_comment"></div>
                                         <div class="utf_star_rating_section" data-rating="5">{{r.rating}}</div>
-                                        <div class="utf_by_comment">{{ a.user.profile.full_name.url }}<span class="date"><i class="fa fa-clock-o"></i> {{r.date}} </span> </div>
+                                        <div class="utf_by_comment">{{ r.user.profile.full_name|default:r.user.username }}<span class="date"><i class="fa fa-clock-o"></i> {{r.date}} </span> </div>
                                         <p>{{r.review}} </p>
                                     </div>
                                 </li>
@@ -217,29 +217,61 @@
                             </div>
                         </div>
                         <form id="utf_add_comment" class="utf_add_comment">
+                            {% csrf_token %}
+                            <input type="hidden" name="hotel_id" id="review_hotel_id" value="{{hotel.id}}">
                             <fieldset>
                                 <div class="row">
-                                    <div class="col-md-4">
-                                        <label>Name:</label>
-                                        <input type="text" placeholder="Name" value="" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label>Email:</label>
-                                        <input type="text" placeholder="Email" value="" />
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label>Subject:</label>
-                                        <input type="text" placeholder="Subject" value="" />
+                                    <div class="col-md-12">
+                                        <label>Select Rating</label>
+                                        <select id="bottom-rating-input" name="rating" class="utf_chosen_select_single">
+                                            <option value="1">★☆☆☆☆ (1)</option>
+                                            <option value="2">★★☆☆☆ (2)</option>
+                                            <option value="3">★★★☆☆ (3)</option>
+                                            <option value="4">★★★★☆ (4)</option>
+                                            <option value="5">★★★★★ (5)</option>
+                                        </select>
                                     </div>
                                 </div>
                                 <div>
-                                    <label>Review:</label>
-                                    <textarea cols="40" placeholder="Your Message..." rows="3"></textarea>
+                                    <label>Your Review:</label>
+                                    <textarea id="bottom-review-input" cols="40" placeholder="Share your experience..." rows="3"></textarea>
                                 </div>
                             </fieldset>
-                            <button class="button">Submit Review</button>
+                            {% if user.is_authenticated %}
+                                <button type="button" class="button" id="bottom-review-btn" data-hotel="{{hotel.id}}">Submit Review</button>
+                            {% else %}
+                                <a href="{% url 'userauths:sign-in' %}?next={{request.path}}" class="button">Sign In to Leave a Review</a>
+                            {% endif %}
                             <div class="clearfix"></div>
                         </form>
+
+                        <script>
+                        $(document).on('click', '#bottom-review-btn', function(){
+                            let hotelId = $(this).attr('data-hotel');
+                            let rating = $('#bottom-rating-input').val();
+                            let review = $('#bottom-review-input').val();
+
+                            if (!review.trim()) {
+                                Swal.fire({ title: 'Please write a review first.', icon: 'warning' });
+                                return;
+                            }
+
+                            $.ajax({
+                                url: '/dashboard/add_review/',
+                                data: { id: hotelId, rating: rating, review: review },
+                                dataType: 'json',
+                                success: function(res) {
+                                    Swal.fire({ title: res.data, icon: res.icon, timer: 2000 });
+                                    if (res.icon === 'success') {
+                                        $('#bottom-review-input').val('');
+                                    }
+                                },
+                                error: function() {
+                                    Swal.fire({ title: 'Something went wrong. Please try again.', icon: 'error' });
+                                }
+                            });
+                        });
+                        </script>
                     </div>
                 </div>
 
@@ -290,23 +322,21 @@
                                 </div>
               
                                 <div class="with-forms margin-top-30">
-                                    <div class="col-lg-12 col-md-12 ">
+                                    <div class="col-lg-12 col-md-12">
                                         <a href="#">Select Room Type</a>
-                                        <select name="room-type" class="utf_chosen_select_single" >
-                                            <!-- <option value="{{room_type|lower}}">{{room_type}}</option> -->
-                                            <option value="">{{room_type}}</option>
-              
-                                            {% for r in hotel.hotel_room_types %}
-                                                <option value="{{r.slug}}">{{r.type}}</option>
+                                        <select name="room-type" class="utf_chosen_select_single">
+                                            <option value="">-- Select Room Type --</option>
+                                            {% for r in room_types %}
+                                                <option value="{{r.slug}}">{{r.type}} — ₦{{r.price}}/night</option>
                                             {% endfor %}
-                                          </select>
+                                        </select>
                                     </div>
                                 </div>
-                              
-                                <button type="submit" class="utf_progress_button button fullwidth_block margin-top-5">Check Availability</button>
+
+                                <button type="submit" class="utf_progress_button button fullwidth_block margin-top-15">Check Availability</button>
                             </form>
                         </div>
-           
+
                         <button class="like-button add_to_wishlist"><span class="like-icon"></span> Add to Wishlist</button>
                         <div class="clearfix"></div>
                     </div>
@@ -342,7 +372,7 @@
                             <li>Sunday <span>09:00 AM - 10:00 PM</span></li>
                         </ul>
                     </div>
-                    {% for coupon in hotel.booking_set.first.coupons.all %}
+                    {% for coupon in public_coupons %}
                     <div class="opening-hours margin-top-35">
                         <div class="utf_coupon_widget" style="background-image: url({% static 'images/coupon-bg-1.jpg' %});">
                             <div class="utf_coupon_overlay"></div>

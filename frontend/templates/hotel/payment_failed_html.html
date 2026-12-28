@@ -1,0 +1,49 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block content %}
+
+<div id="main_wrapper">
+    <div id="titlebar" class="gradient">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h2>Payment Failed</h2>
+                    <nav id="breadcrumbs">
+                        <ul>
+                            <li><a href="{% url 'hotel:index' %}">Home</a></li>
+                            <li>Payment Failed</li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container margin-top-75 margin-bottom-75">
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <div style="padding: 60px 20px;">
+                    <i class="fa fa-times-circle" style="font-size: 80px; color: #e74c3c; margin-bottom: 20px; display: block;"></i>
+                    <h2 style="color: #e74c3c; margin-bottom: 15px;">Payment Unsuccessful</h2>
+                    <p style="font-size: 16px; color: #666; margin-bottom: 10px;">
+                        Your payment could not be processed. No charges have been made to your account.
+                    </p>
+                    <p style="font-size: 14px; color: #999; margin-bottom: 35px;">
+                        This can happen due to insufficient funds, incorrect card details, or a network issue.
+                        Please try again or use a different payment method.
+                    </p>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <a href="{% url 'hotel:index' %}" class="button">
+                            <i class="fa fa-home"></i> Back to Home
+                        </a>
+                        <a href="javascript:history.back()" class="button border">
+                            <i class="fa fa-refresh"></i> Try Again
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

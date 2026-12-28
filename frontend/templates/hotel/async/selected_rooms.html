@@ -78,7 +78,7 @@
                         <select name="room-type">
                             <option value="">Select Room</option>
                             
-                            {% for r in hotel.hotel_room_types %}
+                            {% for r in hotel.hotel_room_types() %}
                                 <option value="{{r.slug}}">{{r.type}}</option>
                             {% endfor %}
                         </select>

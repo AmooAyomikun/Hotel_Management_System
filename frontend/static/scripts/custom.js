@@ -177,7 +177,7 @@ $(document).on('click', '.delete-item', function() {
 
 function makeAjaxCall() {
     $.ajax({
-        url: '/update_room_status/',  
+        url: '/hotel/update_room_status/',
         type: 'GET',
         success: function(data) {
             console.log("Checked Rooms");

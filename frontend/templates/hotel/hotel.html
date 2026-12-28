@@ -31,35 +31,34 @@
         </div>
     </div>
 
-    <h3 class="mt-4">Search Results</h3>
-    {% if address and hotels %}
+    {% if address %}
+    <div class="container margin-top-30 margin-bottom-20">
+        <h3>Search Results for "{{ address }}"</h3>
+        {% if hotels %}
         <div class="row">
             {% for hotel in hotels %}
-                <div class="col-md-4 mb-4">
-                    <div class="card">
-                        {% if hotel.image %}
-                            {% comment %} <img src="{{ hotel.image }}" class="card-img-top" alt="{{ hotel.name }}"> {% endcomment %}
-                        {% else %}
-                            {% comment %} <img src="{% static 'images/default_hotel.jpg' %}" class="card-img-top" alt="Default Hotel Image"> {% endcomment %}
-                        {% endif %}
-                        <div class="card-body">
-                            <h5 class="card-title">{{ hotel.name }}</h5>
-                            <p class="card-text">{{ hotel.address }}</p>
-                            <p class="card-text">Rating: {{ hotel.rating }}</p>
-                            <p class="card-text">Reviews: {{ hotel.reviews }}</p>
-                            {% if hotel.distance %}
-                                <p class="card-text">Distance: {{ hotel.distance|floatformat:2 }} meters</p>
+                <div class="col-md-4 margin-bottom-25">
+                    <a href="{% url 'hotel:hotel_detail' hotel.slug %}" class="utf_listing_item-container compact">
+                        <div class="utf_listing_item">
+                            {% if hotel.image %}
+                                <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" style="width:100%; height:200px; object-fit:cover;" />
+                            {% else %}
+                                <img src="{% static 'images/room-1.jpg' %}" alt="{{ hotel.name }}" style="width:100%; height:200px; object-fit:cover;" />
                             {% endif %}
-                            <a href="{% url 'hotel:hotel_detail' hotel.slug %}" class="btn btn-primary">View Details</a>
+                            <div class="utf_listing_item_content">
+                                <h3>{{ hotel.name }}</h3>
+                                <span><i class="fa fa-map-marker"></i> {{ hotel.address }}</span>
+                            </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
             {% endfor %}
         </div>
-    {% else %}
-        <p>No hotels found for the given address.</p>
+        {% else %}
+        <p style="color:#999; padding:20px 0;">No hotels found matching "{{ address }}". Try a different search.</p>
+        {% endif %}
+    </div>
     {% endif %}
-</div>
 
     
     {% comment %} <ul>
@@ -207,30 +206,32 @@
                             
                             {% for hotel in hotels %}
                                 <div class="utf_carousel_item">
-                                    <a href="{% if hotel.slug %}{% url 'hotel:hotel_detail' hotel.slug %}{% else %}#{% endif %}" class="utf_listing_item-container compact">
+                                    <a href="{% url 'hotel:hotel_detail' hotel.slug %}" class="utf_listing_item-container compact">
                                         <div class="utf_listing_item">
-                                            <img src="{{ hotel.image.url }}" alt="" />
+                                            {% if hotel.image %}
+                                                <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" />
+                                            {% else %}
+                                                <img src="{% static 'images/room-1.jpg' %}" alt="{{ hotel.name }}" />
+                                            {% endif %}
                                             {% if hotel.featured %}
                                                 <span class="featured_tag">Featured</span>
                                             {% endif %}
-                                            
                                             <span class="utf_open_now">Open Now</span>
                                             <div class="utf_listing_item_content">
-                                                <div class="utf_listing_prige_block">
-                                                    <!-- Add pricing or any other relevant info here -->
-                                                </div>
+                                                <div class="utf_listing_prige_block"></div>
                                                 <h3>{{ hotel.name }}</h3>
-                                                <span><i class="fa fa-phone"></i> {{ hotel.mobile }}</span>
-                                                <span><i class="fa fa-envelope"></i> {{ hotel.email }}</span>
+                                                <span><i class="fa fa-map-marker"></i> {{ hotel.address }}</span>
                                             </div>
                                         </div>
                                         <div class="utf_star_rating_section" data-rating="4.5">
-                                            <div class="utf_counter_star_rating">({{ hotel.average_rating }}/5.0)</div>
-                                            <span class="utf_view_count"><i class="fa fa-eye"></i> {{ hotel.views }} </span>
+                                            <div class="utf_counter_star_rating">({{ hotel.average_rating|default:"0" }}/5.0)</div>
+                                            <span class="utf_view_count"><i class="fa fa-eye"></i> {{ hotel.views|default:"0" }}</span>
                                             <span class="like-icon"></span>
                                         </div>
                                     </a>
                                 </div>
+                            {% empty %}
+                                <p style="padding:20px; color:#999;">No hotels available yet.</p>
                             {% endfor %}
 
                         </div>
@@ -249,7 +250,7 @@
             </div>
             <div class="row">
                 <div class="col-md-3 col-sm-6 col-xs-12">
-                    <a href="blog_detail_left_sidebar.html" class="blog_compact_part-container">
+                    <a href="#" class="blog_compact_part-container">
                         <div class="blog_compact_part">
                             <img src="{% static 'images/blog-compact-post-01.jpg' %}" alt="" />
                             <div class="blog_compact_part_content">
@@ -264,7 +265,7 @@
                 </div>
 
                 <div class="col-md-3 col-sm-6 col-xs-12">
-                    <a href="blog_detail_left_sidebar.html" class="blog_compact_part-container">
+                    <a href="#" class="blog_compact_part-container">
                         <div class="blog_compact_part">
                             <img src="{% static 'images/blog-compact-post-02.jpg' %}" alt="" />
                             <div class="blog_compact_part_content">
@@ -279,7 +280,7 @@
                 </div>
 
                 <div class="col-md-3 col-sm-6 col-xs-12">
-                    <a href="blog_detail_left_sidebar.html" class="blog_compact_part-container">
+                    <a href="#" class="blog_compact_part-container">
                         <div class="blog_compact_part">
                             <img src="{% static 'images/blog-compact-post-03.jpg' %}" alt="" />
                             <div class="blog_compact_part_content">
@@ -294,7 +295,7 @@
                 </div>
 
                 <div class="col-md-3 col-sm-6 col-xs-12">
-                    <a href="blog_detail_left_sidebar.html" class="blog_compact_part-container">
+                    <a href="#" class="blog_compact_part-container">
                         <div class="blog_compact_part">
                             <img src="{% static 'images/blog-compact-post-04.jpg' %}" alt="" />
                             <div class="blog_compact_part_content">
@@ -307,7 +308,7 @@
                         </div>
                     </a>
                 </div>
-                <div class="col-md-12 centered_content"><a href="blog_page.html" class="button border margin-top-20">View More Blog</a></div>
+                <div class="col-md-12 centered_content"><a href="#" class="button border margin-top-20">View More Blog</a></div>
             </div>
         </div>
     </section>

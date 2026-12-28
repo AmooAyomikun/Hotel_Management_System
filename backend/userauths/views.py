@@ -57,23 +57,24 @@ def RegisterView(request):
     form = UserRegisterForm(request.POST or None)
 
     if form.is_valid():
-        user = form.save(commit=False)
-        user.set_password(form.cleaned_data['password1'])
-        user.save()
+        # UserCreationForm.save() already hashes the password — do NOT call set_password again
+        user = form.save()
 
-        # Authenticate and login the user
+        # Log the user in immediately after registration
         login(request, user)
-        messages.success(request, f"Hey {user.full_name}, your account has been created successfully")
+        messages.success(request, f"Welcome, {user.full_name or user.username}! Your account has been created.")
 
-        # Create and update the profile
-        profile = Profile.objects.get(user=user)
-        profile.full_name = user.full_name
-        profile.phone = user.phone
-        profile.save()
+        # Update the auto-created profile with the extra fields from the form
+        try:
+            profile = Profile.objects.get(user=user)
+            profile.full_name = user.full_name
+            profile.phone = user.phone
+            profile.save()
+        except Profile.DoesNotExist:
+            pass
 
         return redirect('hotel:index')
 
-    # form = UserRegisterForm(request.POST or None)
     context = {"form": form}
     return render(request, "userauths/sign-up.html", context)
 
@@ -88,26 +89,23 @@ def loginViewTemp(request):
         password = request.POST.get('password')
 
         try:
-            # To check if a user exist
-            user_query = User.objects.get(email=email)   
-
-            # for authentication, to log the user in
-            user_auth = authenticate(request, email=email, password=password)
-
-            if user_query is not None:
-                login(request, user_auth)
-                messages.success(request, "You are Logged In")
-                # return redirect()
-                next_url = request.GET.get("next", 'hotel:index')
-                return redirect(next_url)
-
-            else:
-                messages.error(request, 'Username or password does not exit.')
-                return redirect("userauths:sign-in")
-        except:
-            messages.error(request, 'User does not exist')
+            # Check the user exists first
+            User.objects.get(email=email)
+        except User.DoesNotExist:
+            messages.error(request, 'No account found with that email address.')
             return redirect("userauths:sign-in")
 
+        # Authenticate credentials
+        user_auth = authenticate(request, email=email, password=password)
+
+        if user_auth is not None:
+            login(request, user_auth)
+            messages.success(request, "You are logged in.")
+            next_url = request.GET.get("next", 'hotel:index')
+            return redirect(next_url)
+        else:
+            messages.error(request, 'Incorrect password. Please try again.')
+            return redirect("userauths:sign-in")
 
     return render(request, "userauths/sign-in.html")
 
@@ -135,7 +133,7 @@ def add_hotel(request):
             hotel.save()
             form.save_m2m()  # Save the many-to-many data for tags
             messages.success(request, 'Hotel added successfully!')
-            return redirect('hotel_list')  # Replace with your actual redirect target
+            return redirect('hotel:index')
         else:
             messages.error(request, 'Error adding hotel. Please check the form.')
     else:

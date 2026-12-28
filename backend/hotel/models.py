@@ -387,12 +387,6 @@ class Booking(models.Model):
     
     def rooms(self):
         return self.room.all().count()
-    
-    # Add the save method with hotel validation
-    def save(self, *args, **kwargs):
-        if not self.user:
-            raise ValueError("User must be provided.")
-        super().save(*args, **kwargs)
 
 class ActivityLog(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
@@ -402,7 +396,7 @@ class ActivityLog(models.Model):
     date = models.DateTimeField(auto_now_add=True, null=True, blank=True)
 
     def __str__(self):
-        return f"(self.booking)"
+        return f"{self.booking}"
     # Add the save method with hotel validation
     def save(self, *args, **kwargs):
         if not self.booking:
@@ -452,16 +446,10 @@ class Notification(models.Model):
     date= models.DateField(auto_now_add=True)
     
     def __str__(self):
-        return str(self.user.username)
+        return str(self.user.username if self.user else "Anonymous")
     
     class Meta:
         ordering = ['-date']
-
-    # Add the save method with hotel validation
-    def save(self, *args, **kwargs):
-        if not self.user:
-            raise ValueError("user must be provided.")
-        super().save(*args, **kwargs)
 
 
 class Bookmark(models.Model):
