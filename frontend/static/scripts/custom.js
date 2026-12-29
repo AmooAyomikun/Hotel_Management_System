@@ -24,41 +24,44 @@ $.ajaxSetup({
 });
 
 $(document).ready(function(){
-    // Add To Selection
-    $(".add-to-selection").on("click", function(){
+$(document).on("click", ".add-to-selection", function(){
         let button = $(this)
         let id = button.attr("data-index")
 
-        let hotel_id = $("#id").val()
-        let room_id = $(`.room_id_${id}`).val()
-        let room_number = $(`.room_number_${id}`).val()
-        let hotel_name = $("#hotel_name").val()
-        let room_name = $("#room_name").val()
-        let room_price = $("#room_price").val()
+        let hotel_id       = $("#id").val()
+        let room_id        = $(`.room_id_${id}`).val()
+        let room_number    = $(`.room_number_${id}`).val()
+        let hotel_name     = $("#hotel_name").val()
+        let room_name      = $("#room_name").val()
+        let room_price     = $("#room_price").val()
         let number_of_beds = $("#number_of_beds").val()
-        let room_type = $("#room_type").val()
-        let checkin = $("#checkin").val()
-        let checkout = $("#checkout").val()
-        let adult = $("#adult").val()
-        let children = $("#children").val()
+        let room_type      = $("#room_type").val()
+        let room_capacity  = parseInt($("#room_capacity").val())
+        let checkin        = $("#checkin").val()
+        let checkout       = $("#checkout").val()
+        let adult          = parseInt($("#adult").val()) || 1
+        let children       = parseInt($("#children").val()) || 0
+        let total_guests   = adult + children
 
-        // console.log(`${id} Added To Selection`);
-        console.log( hotel_id);
-        console.log(room_number);
-        console.log(room_id);
-        console.log(hotel_name);
-        console.log(room_name);
-        console.log(room_price);
-        console.log(number_of_beds);
-        console.log( room_type);
-        console.log(checkin);
-        console.log(checkout);
-        console.log(adult);
-        console.log(children);
+        // --- Capacity validation ---
+        if (!isNaN(room_capacity) && room_capacity > 0 && total_guests > room_capacity) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Too Many Guests',
+                    html: 'This room holds <strong>' + room_capacity + '</strong> guest(s), ' +
+                          'but you selected <strong>' + total_guests + '</strong>.<br>' +
+                          'Please reduce the number of guests or choose a larger room type.',
+                    confirmButtonColor: '#8400ff',
+                });
+            } else {
+                alert('Too many guests! This room holds ' + room_capacity + ' person(s) but you selected ' + total_guests + '.');
+            }
+            return; // block — do not add to selection
+        }
 
         $.ajax({
             url:'/booking/add_to_selection/',
-            // method: 'POST',
             data: {
                 'id': id,
                 'hotel_id': hotel_id,
@@ -84,15 +87,32 @@ $(document).ready(function(){
                 console.log(response);
                 $(".room-count").text(response.total_selected_items);
                 button.html("<i class='fas fa-check'></i> Added To Selection");
+                button.prop('disabled', true).css('opacity', '0.7');
 
-                // Show a toast confirmation
+                // Show a clear next-step prompt below the button
+                var card = button.closest('.utf_price_plan_features, div');
+                if ($('#proceed-to-selection-btn').length === 0) {
+                    card.closest('.col-md-4, .col-md-3, .col-sm-6').append(
+                        '<a href="/selected_rooms/" id="proceed-to-selection-btn" ' +
+                        'class="button margin-top-10" ' +
+                        'style="display:block; text-align:center; background:#27ae60; border-color:#27ae60;">' +
+                        '<i class="fa fa-arrow-right"></i> Proceed to Selected Rooms (' + response.total_selected_items + ')' +
+                        '</a>'
+                    );
+                } else {
+                    $('#proceed-to-selection-btn').html(
+                        '<i class="fa fa-arrow-right"></i> Proceed to Selected Rooms (' + response.total_selected_items + ')'
+                    );
+                }
+
+                // Also show a toast
                 const Toast = Swal.mixin({
                     toast: true,
                     position: 'top',
                     showConfirmButton: false,
                     timer: 2000,
                 });
-                Toast.fire({ icon: 'success', title: 'Room added to selection!' });
+                Toast.fire({ icon: 'success', title: 'Room added! Proceed to checkout when ready.' });
             }
             
         })

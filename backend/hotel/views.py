@@ -198,25 +198,39 @@ def selected_rooms(request):
 
             room_count += 1
             days = total_days
-            price = room_type.price 
+            price = room_type.price
 
-            room_price = price * room_count
-            total = room_price * days
+            total += float(price) * days
 
             hotel = Hotel.objects.get(id=id)
-        
+
+        room_types = RoomType.objects.filter(hotel=hotel) if hotel else RoomType.objects.none()
+
+        # Pre-fill billing details from logged-in user's profile
+        prefill_name = ""
+        prefill_email = ""
+        prefill_phone = ""
+        if request.user.is_authenticated:
+            prefill_name  = request.user.profile.full_name or request.user.get_full_name() or ""
+            prefill_email = request.user.email or ""
+            prefill_phone = request.user.profile.phone or ""
+
         context = {
-            "data":request.session['selection_data_obj'], 
+            "data": request.session['selection_data_obj'],
             "total_selected_items": len(request.session['selection_data_obj']),
-            "total":total,
-            "total_days":total_days,
-            "adult":adult,
-            "children":children,   
-            "checkin":checkin,   
-            "checkout":checkout,   
-            "hotel":hotel,   
+            "total": total,
+            "total_days": total_days,
+            "adult": adult,
+            "children": children,
+            "checkin": checkin,
+            "checkout": checkout,
+            "hotel": hotel,
+            "room_types": room_types,
+            "prefill_name": prefill_name,
+            "prefill_email": prefill_email,
+            "prefill_phone": prefill_phone,
         }
-        return render (request, "hotel/selected_rooms.html", context)
+        return render(request, "hotel/selected_rooms.html", context)
 
                    
     else:

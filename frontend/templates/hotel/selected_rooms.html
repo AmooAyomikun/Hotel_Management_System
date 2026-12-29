@@ -1,158 +1,165 @@
 {% extends 'partials/base.html' %}
 {% load static %}
 {% block content %}
-  
+
 <div id="main_wrapper" class="selection-list">
-  
-  <div id="titlebar" class="gradient">
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12">
-          <h2>All Room Selections</h2>
-          <nav id="breadcrumbs">
-            <ul>
-              <li><a>Home</a></li>
-              <li><a>Hotel</a></li>
-              <li><a>Rooms</a></li>
-              <li>My selected rooms</li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="container margin-bottom-75">
-    <div class="row">
-      <div class="col-lg-8 col-md-8 utf_listing_payment_section">
-	    
-        <div class="utf_booking_listing_section_form margin-bottom-40">
-            <h3><i class="fas fa-bed"></i> Selected Rooms</h3>
-            <div class="utf_listing_section">
-                    <div class="utf_pricing_list_section">
+
+    <div id="titlebar" class="gradient">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h2>My Room Selection</h2>
+                    <nav id="breadcrumbs">
                         <ul>
-                            {% for id, item in data.items %}
-                                <li>
-                                    <h5>Room: {{item.room_name}} 
-                                      <small>
-                                        <a style="cursor: pointer;" class="delete-item" data-item="{{ id }}"><i class="fas fa-trash" style="color: red;"></i></a>
-                                      </small> 
-                                    </h5>
-                                    <p><strong>Beds :</strong> {{item.number_of_beds}}  </p>
-                                    <span>₦{{item.room_price}} </span>
-                                </li>
-                            {% endfor %}
+                            <li><a href="{% url 'hotel:index' %}">Home</a></li>
+                            <li>Selected Rooms</li>
                         </ul>
-                    </div>
+                    </nav>
+                </div>
             </div>
         </div>
-        <div class="utf_booking_listing_section_form margin-bottom-40">
-            <h3><i class="fas fa-check-circle"></i> Update Selection</h3>
-            <div class="utf_listing_section">
-                    <div class="utf_pricing_list_section">
-                      <form class="row with-forms margin-top-0" method="POST" action="{% url 'booking:check_room_availability' %}">
-                        {% csrf_token %}
-                        <input type="hidden" value="{{hotel.id}}" name="hotel-id" id="">
-                        <div class="col-lg-12 col-md-12 select_date_box">
-                            <label for="">Check-in Date</label>
-                            <input type="date" id="date-picker" value="{{checkin}}" name="checkin" placeholder="Select Date">
-                        </div>
-                        <div class="col-lg-12 col-md-12 select_date_box">
-                            <label for="">Check-out Date</label>
-                            <input type="date" name="checkout" value="{{checkout}}" id="date-picker" placeholder="Select Date">
-                        </div>
-                        <div class="with-forms">
-                            <div class="col-lg-12 col-md-12">
-                                <a href="#">Guests <span class="qtyTotal" style="visibility: hidden;" name="qtyTotal"></span></a>
-                                <div class="panel-dropdown-content">
-                                    <div class="qtyButtons">
-                                        <div class="qtyTitle">Adults</div>
-                                        <input type="text" name="adult" {% if adult == None %}value="1"{% else %}value="{{adult}}"{% endif %}>
-                                    </div>
-                                    <div class="qtyButtons">
-                                        <div class="qtyTitle">Childrens</div>
-                                        <input type="text" name="children" {% if children == None %}value="1"{% else %}value="{{children}}"{% endif %}>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <a style="margin-top: 50px;">Select Room Type (*required) </a>
-                        <select name="room-type">
-                            <option value="">Select Room</option>
-                            
-                            {% for r in hotel.hotel_room_types() %}
-                                <option value="{{r.slug}}">{{r.type}}</option>
-                            {% endfor %}
-                        </select>
-                      
-                        <button type="submit" class="utf_progress_button button fullwidth_block margin-top-5"> <i class="fas fa-check-circle"></i> Update Selection </button>
-                    </form>
-                    </div>
-            </div>
-        </div>
-            
-      <form class="utf_booking_listing_section_form margin-bottom-40" method="POST">
-        {% csrf_token %}
-        <h3><i class="fas fa-user"></i> Billing Information</h3>
-        <div class="row">
-          <div class="col-md-12">
-            <label>First Name</label>
-            <input name="full_name" type="text" value="" placeholder="First Name">
-          </div>
-          <div class="col-md-6">
-            <div class="medium-icons">
-              <label>E-Mail</label>
-              <input name="email" type="text" value="" placeholder="Email">
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="medium-icons">
-              <label>Phone</label>
-              <input name="phone" type="text" value="" placeholder="Phone">
-            </div>
-          </div>
-          <div class="col-lg-12">
-            <button type="submit" class="button utf_booking_confirmation_button margin-top-20 margin-bottom-10">Continue to checkout <i class="fas fa-right-arrow"></i></button> 		
-          </div>
-        </div>
-		</form>
-
-		
-	  </div>
-      <div class="col-lg-4 col-md-4 margin-top-0 utf_listing_payment_section">
-        <div class="utf_booking_listing_item_container compact utf_order_summary_widget_section">
-          <div class="listing-item"> 
-            <img src="{{hotel.image.url}}" alt="">
-            <div class="utf_listing_item_content">              
-              <h3>{{hotel.name}}</h3>
-              <span><i class="fa fa-map-marker"></i> {{hotel.address}}</span>
-						<span><i class="fa fa-phone"></i> {{hotel.mobile}}</span>											
-			  <div class="utf_star_rating_section" data-rating="4.5">
-				<div class="utf_counter_star_rating">(18) Reviews</div>
-			  </div>
-			</div>
-          </div>
-        </div>
-        <div class="boxed-widget opening-hours summary margin-top-0">
-          <h3><i class="fa fa-calendar-check-o"></i> Booking Summary</h3>
-          <ul>
-            <li>Check-in <span>{{checkin}}</span></li>
-			<li>Check-out <span>{{checkout}}</span></li>            
-			<li>Total Days <span>{{total_days}} Days</span></li>            
-            <li>Adults <span>{{ adult }} Adult</span></li>
-            <li>Children <span>{{ children }} Children</span></li>
-			      <li>V.A.T <span>₦0.00</span></li>
-            <li class="total-costs">Total Cost <span>₦{{total}}</span></li>
-          </ul>
-        </div>
-      </div>
     </div>
-  </div>
-  
+
+    <div class="container margin-bottom-75 margin-top-30">
+        <div class="row">
+
+            <!-- Left column: selected rooms + update selection + billing -->
+            <div class="col-lg-8 col-md-8 utf_listing_payment_section">
+
+                <!-- Selected Rooms List -->
+                <div class="utf_booking_listing_section_form margin-bottom-40">
+                    <h3><i class="fas fa-bed"></i> Selected Rooms</h3>
+                    <div class="utf_listing_section">
+                        <div class="utf_pricing_list_section">
+                            <ul>
+                                {% for id, item in data.items %}
+                                <li>
+                                    <h5>
+                                        {{ item.room_name }} — Room {{ item.room_number }}
+                                        <small style="margin-left:10px;">
+                                            <a class="delete-item" data-item="{{ id }}" style="cursor:pointer; color:#e74c3c;">
+                                                <i class="fas fa-trash"></i> Remove
+                                            </a>
+                                        </small>
+                                    </h5>
+                                    <p><i class="fa fa-bed"></i> {{ item.number_of_beds }} Bed(s)</p>
+                                    <p><i class="fa fa-calendar"></i> {{ item.checkin }} → {{ item.checkout }}</p>
+                                    <span style="font-size:16px; font-weight:600; color:#8400ff;">₦{{ item.room_price }}/night</span>
+                                </li>
+                                {% empty %}
+                                <li style="color:#999; padding:20px 0;">No rooms selected yet.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Update Selection (change dates / room type) -->
+                <div class="utf_booking_listing_section_form margin-bottom-40">
+                    <h3><i class="fas fa-sync-alt"></i> Update Selection</h3>
+                    <form class="row with-forms margin-top-0" method="POST" action="{% url 'booking:check_room_availability' %}">
+                        {% csrf_token %}
+                        <input type="hidden" value="{{ hotel.id }}" name="hotel-id">
+
+                        <div class="col-lg-6 col-md-6 select_date_box">
+                            <label>Check-in Date</label>
+                            <input type="date" value="{{ checkin }}" name="checkin">
+                        </div>
+                        <div class="col-lg-6 col-md-6 select_date_box">
+                            <label>Check-out Date</label>
+                            <input type="date" value="{{ checkout }}" name="checkout">
+                        </div>
+
+                        <div class="col-lg-6 col-md-6" style="margin-top:15px;">
+                            <label>Adults</label>
+                            <input type="number" name="adult" value="{{ adult }}" min="1" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                        </div>
+                        <div class="col-lg-6 col-md-6" style="margin-top:15px;">
+                            <label>Children</label>
+                            <input type="number" name="children" value="{{ children }}" min="0" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                        </div>
+
+                        <div class="col-lg-12" style="margin-top:15px;">
+                            <label>Select Room Type</label>
+                            <select name="room-type" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
+                                <option value="">-- Select Room Type --</option>
+                                {% for r in room_types %}
+                                    <option value="{{ r.slug }}">{{ r.type }} — ₦{{ r.price }}/night</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-lg-12 margin-top-15">
+                            <button type="submit" class="button border fullwidth_block margin-top-10">
+                                <i class="fas fa-sync-alt"></i> Update Selection
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Billing Information -->
+                <form class="utf_booking_listing_section_form margin-bottom-40" method="POST">
+                    {% csrf_token %}
+                    <h3><i class="fas fa-user"></i> Billing Information</h3>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label>Full Name</label>
+                            <input name="full_name" type="text" value="{{ prefill_name }}" placeholder="Your full name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Email Address</label>
+                            <input name="email" type="email" value="{{ prefill_email }}" placeholder="your@email.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Phone Number</label>
+                            <input name="phone" type="tel" value="{{ prefill_phone }}" placeholder="Phone number" required>
+                        </div>
+                        <div class="col-lg-12 margin-top-20">
+                            <button type="submit" class="button utf_booking_confirmation_button fullwidth_block">
+                                Continue to Checkout <i class="fa fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+
+            <!-- Right column: order summary -->
+            <div class="col-lg-4 col-md-4 margin-top-0 utf_listing_payment_section">
+
+                {% if hotel.image %}
+                <div class="utf_booking_listing_item_container compact utf_order_summary_widget_section">
+                    <div class="listing-item">
+                        <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}">
+                        <div class="utf_listing_item_content">
+                            <h3>{{ hotel.name }}</h3>
+                            <span><i class="fa fa-map-marker"></i> {{ hotel.address }}</span>
+                            <span><i class="fa fa-phone"></i> {{ hotel.mobile }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="boxed-widget opening-hours summary margin-top-20">
+                    <h3><i class="fa fa-calendar-check-o"></i> Booking Summary</h3>
+                    <ul>
+                        <li>Check-in <span>{{ checkin }}</span></li>
+                        <li>Check-out <span>{{ checkout }}</span></li>
+                        <li>Total Nights <span>{{ total_days }} night(s)</span></li>
+                        <li>Adults <span>{{ adult }}</span></li>
+                        <li>Children <span>{{ children }}</span></li>
+                        <li>Rooms Selected <span>{{ total_selected_items }}</span></li>
+                        <li style="border-top:1px solid #eee; margin-top:10px; padding-top:10px;">
+                            <strong>Total</strong>
+                            <span style="font-size:18px; font-weight:700; color:#8400ff;">₦{{ total }}</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </div>
 
-  
-{% endblock content %}  
-
-
+{% endblock content %}
