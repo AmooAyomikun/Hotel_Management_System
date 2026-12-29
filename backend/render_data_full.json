@@ -1,0 +1,245 @@
+[
+{
+  "model": "hotel.hotel",
+  "pk": 1,
+  "fields": {
+    "user": 1,
+    "name": "Hilltop",
+    "description": "<p>&nbsp;in Sagamu draws guests with <strong class=\"rQesXe MPyX\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"tP2kf#s32ZS\" data-sfc-root=\"c\" jsuid=\"XX2buc_12\">spacious parking</strong> and <strong class=\"rQesXe MPyX\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"tP2kf#s32ZS\" data-sfc-root=\"c\" jsuid=\"XX2buc_13\">easy road access</strong>, while <a href=\"\" uploadprocessed=\"true\"><span class=\"iNqyIf\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"KdQfFc#d5Qebf\" data-sfc-root=\"c\" jsuid=\"XX2buc_15\"><strong class=\"rQesXe MPyX\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"tP2kf#s32ZS\" data-sfc-root=\"c\" jsuid=\"XX2buc_14\"><u class=\"wfWfIf fxyaSe\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:underline dotted;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"akSuzb#zJGFRe\" data-sfc-root=\"c\" jsuid=\"XX2buc_16\">Hilltop Hotel</u></strong></span></a> in Suleja is noted as a <strong class=\"rQesXe MPyX\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"tP2kf#s32ZS\" data-sfc-root=\"c\" jsuid=\"XX2buc_19\">budget option</strong> with basic essentials like <strong class=\"rQesXe MPyX\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"tP2kf#s32ZS\" data-sfc-root=\"c\" jsuid=\"XX2buc_1a\">blankets and water heaters</strong>, and <a href=\"\" uploadprocessed=\"true\"><span class=\"iNqyIf\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"KdQfFc#d5Qebf\" data-sfc-root=\"c\" jsuid=\"XX2buc_1c\"><strong class=\"rQesXe MPyX\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:none;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"tP2kf#s32ZS\" data-sfc-root=\"c\" jsuid=\"XX2buc_1b\"><u class=\"wfWfIf fxyaSe\" style=\"border-bottom-color:rgb(230, 232, 240);border-bottom-width:0px;font-family:&quot;Google Sans&quot;, Arial, sans-serif, &quot;Noto Color Emoji&quot;;font-size:16px;margin:0px;text-decoration:underline dotted;\" data-sfc-cp=\"\" jsaction=\"\" jscontroller=\"akSuzb#zJGFRe\" data-sfc-root=\"c\" jsuid=\"XX2buc_1d\">Hill top (Extention) Hotels, Obosi</u></strong></span></a> offers a quieter neighborhood setting in Anambra.</p>",
+    "image": "media/hotel_gallery/hotel_nls5xz",
+    "address": "No.23 Gbadura Wofun, Ibadan",
+    "latitude": null,
+    "longitude": null,
+    "mobile": "07061641612",
+    "email": "amooquadri555@gmail.",
+    "status": "Live",
+    "views": 0,
+    "featured": false,
+    "hid": "hmoxsjoqyd",
+    "slug": "hilltop",
+    "date": "2026-12-25T01:06:40.356Z"
+  }
+},
+{
+  "model": "hotel.hotel",
+  "pk": 2,
+  "fields": {
+    "user": 1,
+    "name": "Premier Hotel",
+    "description": "<p>A luxurious hotel offering world-class amenities and exceptional hospitality in the heart of Lagos.</p>",
+    "image": "media/hotel_gallery/Premier_Hotel_ii9pzf",
+    "address": "12 Premier Road, Lagos, Nigeria",
+    "latitude": null,
+    "longitude": null,
+    "mobile": "07034325337",
+    "email": "premier@hotel.com",
+    "status": "Live",
+    "views": 0,
+    "featured": false,
+    "hid": "njeevrjkkm",
+    "slug": "premier-hotel",
+    "date": "2026-12-25T01:23:55.732Z"
+  }
+},
+{
+  "model": "hotel.hotel",
+  "pk": 3,
+  "fields": {
+    "user": 1,
+    "name": "Ilaji Hotel",
+    "description": "<p>Ilaji Hotel and Country Club is a premium resort destination offering serene accommodation, sports facilities, and leisure activities.</p>",
+    "image": "media/hotel_gallery/Ilaji_Hotel_pmniln",
+    "address": "Ilaji Resort, Ibadan, Oyo State, Nigeria",
+    "latitude": null,
+    "longitude": null,
+    "mobile": "09071812921",
+    "email": "info@ilajihotel.com",
+    "status": "Live",
+    "views": 0,
+    "featured": false,
+    "hid": "ldgdpdrqqj",
+    "slug": "ilaji-hotel",
+    "date": "2026-12-25T01:33:36.755Z"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 1,
+  "fields": {
+    "hotel": 2,
+    "image": "media/hotel_gallery/premier_hotel_1_yucacf",
+    "hgid": "bkfkmuyxcz"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 2,
+  "fields": {
+    "hotel": 2,
+    "image": "media/hotel_gallery/premier_hotel_2_ssdilg",
+    "hgid": "jeiycyayeb"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 3,
+  "fields": {
+    "hotel": 2,
+    "image": "media/hotel_gallery/premier_hotel_3_pbguva",
+    "hgid": "xfkgyytmye"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 4,
+  "fields": {
+    "hotel": 3,
+    "image": "media/hotel_gallery/ilaji_hotel_1_sonj0r",
+    "hgid": "yiurstnvem"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 5,
+  "fields": {
+    "hotel": 3,
+    "image": "media/hotel_gallery/ilaji_hotel_2_telwvv",
+    "hgid": "umaxnghdqs"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 6,
+  "fields": {
+    "hotel": 3,
+    "image": "media/hotel_gallery/ilaji_hotel_3_eetzsd",
+    "hgid": "zulhccfpjq"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 7,
+  "fields": {
+    "hotel": 1,
+    "image": "media/hotel_gallery/hilltop_hotel_1_qa34n4",
+    "hgid": "uhubzrsgva"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 8,
+  "fields": {
+    "hotel": 1,
+    "image": "media/hotel_gallery/hilltop_hotel_2_mr3byl",
+    "hgid": "qekgosclng"
+  }
+},
+{
+  "model": "hotel.hotelgallery",
+  "pk": 9,
+  "fields": {
+    "hotel": 1,
+    "image": "media/hotel_gallery/hilltop_hotel_3_f2ei4z",
+    "hgid": "bqdesagjap"
+  }
+},
+{
+  "model": "hotel.roomtype",
+  "pk": 1,
+  "fields": {
+    "hotel": 2,
+    "type": "Standard",
+    "price": "25000.00",
+    "number_of_beds": 2,
+    "room_capacity": 2,
+    "rtid": "pnjvkrkgsd",
+    "slug": "standard-premier",
+    "date": "2026-12-25T01:27:49.016Z"
+  }
+},
+{
+  "model": "hotel.roomtype",
+  "pk": 2,
+  "fields": {
+    "hotel": 3,
+    "type": "Standard",
+    "price": "25000.00",
+    "number_of_beds": 2,
+    "room_capacity": 2,
+    "rtid": "sljykxohit",
+    "slug": "ilaji-hotel",
+    "date": "2026-12-27T23:36:57.887Z"
+  }
+},
+{
+  "model": "hotel.roomtype",
+  "pk": 3,
+  "fields": {
+    "hotel": 1,
+    "type": "Standard",
+    "price": "20000.00",
+    "number_of_beds": 1,
+    "room_capacity": 2,
+    "rtid": "pievjjptju",
+    "slug": "hilltop",
+    "date": "2026-12-27T23:37:39.129Z"
+  }
+},
+{
+  "model": "hotel.room",
+  "pk": 1,
+  "fields": {
+    "hotel": 2,
+    "room_type": 1,
+    "room_number": "101",
+    "is_available": true,
+    "rid": "locvufpquo",
+    "date": "2026-12-25T01:28:24.230Z"
+  }
+},
+{
+  "model": "userauths.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$LMkzCc5kOW6cmj9moJUlZi$bw+ve/cjO52YXGhjViQWlPP9kLprHJubfAZ5eJOHlKw=",
+    "last_login": "2026-12-24T22:58:30Z",
+    "is_superuser": true,
+    "first_name": "Ayomikun",
+    "last_name": "Amoo",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-12-24T22:56:03Z",
+    "full_name": "Amoo Ayomikun",
+    "username": "admin",
+    "email": "admin@gmail.com",
+    "phone": "09071812921",
+    "gender": "Male",
+    "otp": null,
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "userauths.profile",
+  "pk": 1,
+  "fields": {
+    "pid": "1c58p8i",
+    "image": "media/user_1/1_qzbprk",
+    "user": 1,
+    "full_name": "Amoo Ayomikun",
+    "phone": "09071812921",
+    "gender": "Other",
+    "country": "Nigeria",
+    "city": "Ibadan",
+    "state": "Oyo",
+    "address": "Olodo, Ibadan",
+    "identity_type": "Other",
+    "identity_image": "media/user_1/1_wpfdsm",
+    "facebook": "https://github.com/AmooAyomikun",
+    "twitter": "www.linkedin.com/in/ayomikun-amoo-6b836428b",
+    "wallet": "0.00",
+    "verified": false,
+    "date": "2026-12-24T22:56:03.717Z"
+  }
+}
+]

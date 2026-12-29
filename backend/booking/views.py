@@ -41,6 +41,11 @@ def check_room_availability(request):
 
         url = reverse("hotel:room_type_detail", args=[hotel.slug, room_type.slug])
         url_with_params = f"{url}?hotel-id={id}&checkin={checkin}&checkout={checkout}&adult={adult}&children={children}&room_type={room_type.slug}"
+
+        # Clear any previous selection when the user starts a fresh availability check
+        if 'selection_data_obj' in request.session:
+            del request.session['selection_data_obj']
+
         return HttpResponseRedirect(url_with_params)
 
 # @require_POST
