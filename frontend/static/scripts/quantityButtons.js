@@ -1,12 +1,9 @@
 function qtySum() {
-    var arr = document.getElementsByName('qtyInput');
-    var tot = 0;
-    for (var i = 0; i < arr.length; i++) {
-        if (parseInt(arr[i].value))
-            tot += parseInt(arr[i].value);
-    }
+    var adults   = parseInt(document.querySelector("input[name='adult']")?.value)   || 0;
+    var children = parseInt(document.querySelector("input[name='children']")?.value) || 0;
+    var tot = adults + children;
     var cardQty = document.querySelector(".qtyTotal");
-    cardQty.innerHTML = tot;
+    if (cardQty) cardQty.innerHTML = tot;
 }
 qtySum();
 $(function() {

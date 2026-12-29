@@ -323,8 +323,8 @@
               
                                 <div class="with-forms margin-top-30">
                                     <div class="col-lg-12 col-md-12">
-                                        <a href="#">Select Room Type</a>
-                                        <select name="room-type" class="utf_chosen_select_single">
+                                        <label>Select Room Type</label>
+                                        <select name="room-type" id="room-type-select" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px; font-size:14px;">
                                             <option value="">-- Select Room Type --</option>
                                             {% for r in room_types %}
                                                 <option value="{{r.slug}}">{{r.type}} — ₦{{r.price}}/night</option>
@@ -555,4 +555,4 @@
 
 </script>
 
-{% endblock content %}  
+{% endblock content %}

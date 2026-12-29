@@ -18,27 +18,29 @@ def check_room_availability(request):
         checkout = request.POST.get("checkout")
         adult = request.POST.get("adult")
         children = request.POST.get("children")
-        room_type = request.POST.get("room-type")
+        room_type_slug = request.POST.get("room-type")
 
-        print("room-type ====", room_type)
+        # Validate required fields
+        if not checkin or not checkout:
+            from django.contrib import messages
+            messages.warning(request, "Please select check-in and check-out dates.")
+            return HttpResponseRedirect(request.META.get('HTTP_REFERER', '/'))
 
-        hotel = Hotel.objects.get(id=id)
-        room_type = RoomType.objects.get(hotel=hotel, slug=room_type)
-        
-        print("id ====", id)
-        print("room-type ====", room_type)
-        print("checkin ====", checkin)
-        print("checkout ====", checkout)
-        print("adult ====", adult)
-        print("children ====", children)
-        print("room_type ====", room_type)
-        print("hotel ====", hotel)
-        
+        if not room_type_slug:
+            from django.contrib import messages
+            messages.warning(request, "Please select a room type.")
+            return HttpResponseRedirect(request.META.get('HTTP_REFERER', '/'))
 
+        try:
+            hotel = Hotel.objects.get(id=id)
+            room_type = RoomType.objects.get(hotel=hotel, slug=room_type_slug)
+        except (Hotel.DoesNotExist, RoomType.DoesNotExist):
+            from django.contrib import messages
+            messages.error(request, "Hotel or room type not found.")
+            return HttpResponseRedirect(request.META.get('HTTP_REFERER', '/'))
 
-        # return redirect("hotel:room_type_detail", hotel.slug, room_type.slug)
         url = reverse("hotel:room_type_detail", args=[hotel.slug, room_type.slug])
-        url_with_params = f"{url}?hotel-id={id}&checkin={checkin}&checkout={checkout}&adult={adult}&children={children}&room_type={room_type}"
+        url_with_params = f"{url}?hotel-id={id}&checkin={checkin}&checkout={checkout}&adult={adult}&children={children}&room_type={room_type.slug}"
         return HttpResponseRedirect(url_with_params)
 
 # @require_POST
