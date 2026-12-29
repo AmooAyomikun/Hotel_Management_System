@@ -71,6 +71,7 @@ def room_type_detail(request, slug, rt_slug):
     hotel = get_object_or_404(Hotel, status="Live", slug=slug)
     room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
     rooms = Room.objects.filter(room_type=room_type, is_available=True)
+    room_types = RoomType.objects.filter(hotel=hotel)
 
     id = request.GET.get("hotel-id")
     checkin = request.GET.get("checkin")
@@ -83,20 +84,21 @@ def room_type_detail(request, slug, rt_slug):
 
     if not all([checkin, checkout]):
         messages.warning(request, "Please enter your booking data to check availability.")
-        return redirect("booking:booking_data", hotel.slug)
+        return redirect("hotel:hotel_detail", slug)
 
     context = {
-         "hotel":hotel,
-         "room_type":room_type,
-         "rooms":rooms,
-         "checkin":checkin,
-         "checkout":checkout,
-         "adult":adult,
-         "children":children,
-         "id":id,
-         "room_type_":room_type_,
+        "hotel": hotel,
+        "room_type": room_type,
+        "rooms": rooms,
+        "room_types": room_types,
+        "checkin": checkin,
+        "checkout": checkout,
+        "adult": adult,
+        "children": children,
+        "id": id,
+        "room_type_": room_type_,
     }
-    
+
     return render(request, "hotel/room_type_detail.html", context)
 
 def selected_rooms(request):

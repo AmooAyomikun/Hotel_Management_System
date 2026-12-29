@@ -1,134 +1,120 @@
-
 {% extends 'partials/base.html' %}
 {% load static %}
 {% block content %}
-  
-  <div id="titlebar" class="gradient">
+
+<div id="titlebar" class="gradient">
     <div class="container">
-      <div class="row">
-        <div class="col-md-12">
-          <h2>{{room_type.type}} Room</h2>
-          <nav id="breadcrumbs">
-            <ul>
-              <li><p>{{rooms.count}} Available Rooms</p></li>
-            </ul>
-          </nav>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  
-  <section class="fullwidth_block margin-top-0 padding-top-0 padding-bottom-50" data-background-color="#fff"> 
-    <div class="container">
-      <div class="row">
-        <div class="col-md-12">
-          <h3 class="headline_part centered margin-bottom-20">All Available Rooms<span>The {{ room_type.type }} room has {{ rooms.count }} available room(s)</span></h3>
-        </div>
-      </div>
-      <div class="row">  
-        <div class="col-lg-8 "> 
-          
-          {% for r in rooms %}
-              <div class="plan featured col-md-4 col-sm-6 col-xs-12">
-              <div class="utf_price_plan">
-                  <h3>Room No. {{ r.room_number }}</h3>
-                  <span class="value">₦{{r.room_type.price}}<span>/Per Night</span></span> 
-              </div>
-              <div class="utf_price_plan_features">
-                  <ul>
-                    <li>Beds: {{r.room_type.number_of_beds}} </li>
-                    <li>Room Capacity: {{r.room_type.room_capacity}}</li>
-                  </ul>
-                  <input type="hidden" class="room_id_{{r.id}}" value="{{r.id}}" id="room_id">
-                  <input type="hidden" class="room_number_{{r.id}}" value="{{r.room_number}}" id="room_number" >
-
-                  <button class="button border add-to-selection" data-index={{r.id}}><i class="fas fa-shopping-cart"></i> Add To Selection</button> 
-              </div>
-              </div>
-          {% endfor %}
-          
-          <input type="hidden" value="{{hotel.id}}" id="id">
-          <input type="hidden" value="{{hotel.name}}" id="hotel_name">
-          <input type="hidden" value="{{room_type.type}}" id="room_name">
-          <input type="hidden" value="{{room_type.price}}" id="room_price">
-          <input type="hidden" value="{{room_type.number_of_beds}}" id="number_of_beds">
-          <input type="hidden" value="{{room_type.id}}" id="room_type">
-          <input type="hidden" value="{{checkin}}" id="checkin">
-          <input type="hidden" value="{{checkout}}" id="checkout">
-          <input type="hidden" value="{{adult}}" id="adult">
-          <input type="hidden" value="{{children}}" id="children">
-
-          
-        </div>  
-        <div class="col-lg-4">
-            <div class=" booking_widget_box" style="border: 1px dashed rgba(42, 1, 119, 0.61); padding: 14px; border-radius: 10px;">
-              <h3><i class="fa fa-calendar"></i> Booking</h3>
-              <form class="row with-forms margin-top-0" method="POST" action="">
-                  {% csrf_token %}
-                  <input type="hidden" value="{{hotel.id}}" name="hotel-id" id="">
-                  <div class="col-lg-12 col-md-12 select_date_box">
-                      <label for="">Check-in Date</label>
-                      <input type="date" id="date-picker" value="{{checkin}}" name="checkin" placeholder="Select Date">
-                  </div>
-                  <div class="col-lg-12 col-md-12 select_date_box">
-                      <label for="">Check-out Date</label>
-                      <input type="date" class="checkout_date" name="checkout" value="{{checkout}}"  placeholder="Select Date">
-                  </div>
-                  <div class="with-forms">
-                      <div class="col-lg-12 col-md-12">
-                          <a href="#">Guests <span class="qtyTotal" name="qtyTotal">1</span></a>
-                          <div class="panel-dropdown-content">
-                              <div class="qtyButtons">
-                                  <div class="qtyTitle">Adults</div>
-                                  <input type="text" name="adult" {% if adult == None %}value="1"{% else %}value="{{adult}}"{% endif %}>
-                              </div>
-                              <div class="qtyButtons">
-                                  <div class="qtyTitle">Childrens</div>
-                                  <input type="text" name="children" {% if children == None %}value="1"{% else %}value="{{children}}"{% endif %}>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-
-                  <div class="with-forms margin-top-30">
-                      <div class="col-lg-12 col-md-12 ">
-                          <a href="#">Select Room Type</a>
-                          <select name="room-type" class="utf_chosen_select_single" required>
-                              <!-- <option value="{{room_type|lower}}">{{room_type}}</option> -->
-                              <option value="{{room_type|lower}}">{{room_type}}</option>
-
-                              {% for r in hotel.hotel_room_types() %}
-                                  <option value="{{r.slug}}">{{r.type}}</option>
-                              {% endfor %}
-                            </select>
-                      </div>
-                  </div>
-                
-                  <button type="submit" class="utf_progress_button button fullwidth_block margin-top-5">Check Availability</button>
-              </form>
-              <button class="like-button add_to_wishlist"><span class="like-icon"></span> Add to Wishlist</button>
-              <div class="clearfix"></div>
+        <div class="row">
+            <div class="col-md-12">
+                <h2>{{ room_type.type }} Room — {{ hotel.name }}</h2>
+                <nav id="breadcrumbs">
+                    <ul>
+                        <li><a href="{% url 'hotel:index' %}">Home</a></li>
+                        <li><a href="{% url 'hotel:hotel_detail' hotel.slug %}">{{ hotel.name }}</a></li>
+                        <li>{{ room_type.type }}</li>
+                    </ul>
+                </nav>
             </div>
-        </div>      
-              
-      </div>      
-    </div>    
-  </section>
+        </div>
+    </div>
+</div>
 
-  <script>
-    $(document).ready(function(){
-        
-        var dateInput = $('#checkout_date');
+<section class="fullwidth_block margin-top-0 padding-top-40 padding-bottom-50" data-background-color="#fff">
+    <div class="container">
 
-        dateInput.on('change', function() {
-            var selectedDate = dateInput.val();
-            console.log('Selected date:', selectedDate);
-        });
-    })
-  </script>
-  {% comment %} <script>
-    var addToSelectionUrl = "{% url 'hotel:add_to_selection' %}";
-  </script> {% endcomment %}
-  
+        <!-- Booking summary bar -->
+        <div class="notification success" style="margin-bottom:25px; padding:14px 20px; background:#f0fff4; border-left:4px solid #27ae60; border-radius:4px;">
+            <strong>Booking Details:</strong>
+            Check-in: <strong>{{ checkin }}</strong> &nbsp;→&nbsp;
+            Check-out: <strong>{{ checkout }}</strong> &nbsp;|&nbsp;
+            <span id="nights-display"></span> night(s) &nbsp;|&nbsp;
+            Adults: <strong>{{ adult }}</strong> &nbsp;|&nbsp;
+            Children: <strong>{{ children }}</strong> &nbsp;|&nbsp;
+            Price per night: <strong>₦{{ room_type.price }}</strong> &nbsp;|&nbsp;
+            <strong>Estimated total: <span id="total-price-display" style="color:#27ae60;">calculating...</span></strong>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="headline_part centered margin-bottom-30">
+                    Available Rooms
+                    <span>{{ rooms.count }} room(s) available for {{ room_type.type }}</span>
+                </h3>
+            </div>
+        </div>
+
+        <div class="row">
+            {% for r in rooms %}
+            <div class="col-md-4 col-sm-6 col-xs-12 margin-bottom-25">
+                <div class="utf_pricing_plan_item" style="border:1px solid #eee; border-radius:8px; padding:25px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+                    <h3 style="margin-bottom:5px;">Room No. {{ r.room_number }}</h3>
+                    <div style="font-size:28px; font-weight:700; color:#8400ff; margin:12px 0;">
+                        ₦{{ r.room_type.price }}<span style="font-size:14px; font-weight:400; color:#999;">/night</span>
+                    </div>
+                    <ul style="list-style:none; padding:0; margin:15px 0; color:#555;">
+                        <li style="padding:5px 0;"><i class="fa fa-bed" style="color:#8400ff; margin-right:6px;"></i> {{ r.room_type.number_of_beds }} Bed(s)</li>
+                        <li style="padding:5px 0;"><i class="fa fa-users" style="color:#8400ff; margin-right:6px;"></i> Capacity: {{ r.room_type.room_capacity }} person(s)</li>
+                    </ul>
+
+                    <input type="hidden" class="room_id_{{ r.id }}" value="{{ r.id }}">
+                    <input type="hidden" class="room_number_{{ r.id }}" value="{{ r.room_number }}">
+
+                    <button class="button add-to-selection" data-index="{{ r.id }}" style="width:100%;">
+                        <i class="fas fa-shopping-cart"></i> Add To Selection
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-md-12">
+                <div style="text-align:center; padding:40px; color:#999;">
+                    <i class="fa fa-bed" style="font-size:48px; margin-bottom:15px; display:block;"></i>
+                    <h4>No rooms available for this type right now.</h4>
+                    <a href="{% url 'hotel:hotel_detail' hotel.slug %}" class="button border margin-top-15">Back to Hotel</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Hidden fields for AJAX add-to-selection -->
+        <input type="hidden" value="{{ hotel.id }}" id="id">
+        <input type="hidden" value="{{ hotel.name }}" id="hotel_name">
+        <input type="hidden" value="{{ room_type.type }}" id="room_name">
+        <input type="hidden" value="{{ room_type.price }}" id="room_price">
+        <input type="hidden" value="{{ room_type.number_of_beds }}" id="number_of_beds">
+        <input type="hidden" value="{{ room_type.id }}" id="room_type">
+        <input type="hidden" value="{{ checkin }}" id="checkin">
+        <input type="hidden" value="{{ checkout }}" id="checkout">
+        <input type="hidden" value="{{ adult }}" id="adult">
+        <input type="hidden" value="{{ children }}" id="children">
+
+    </div>
+</section>
+
+<script>
+// Calculate and display total price
+(function() {
+    var checkin  = "{{ checkin }}";
+    var checkout = "{{ checkout }}";
+    var price    = parseFloat("{{ room_type.price }}") || 0;
+
+    if (checkin && checkout) {
+        var d1     = new Date(checkin);
+        var d2     = new Date(checkout);
+        var nights = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+
+        if (nights > 0) {
+            var total = price * nights;
+            document.getElementById('nights-display').innerHTML = '<strong>' + nights + '</strong>';
+            document.getElementById('total-price-display').innerHTML = '&#8358;' + total.toLocaleString();
+        } else {
+            document.getElementById('nights-display').innerHTML = '0';
+            document.getElementById('total-price-display').innerHTML = 'Invalid dates';
+        }
+    } else {
+        document.getElementById('nights-display').innerHTML = '—';
+        document.getElementById('total-price-display').innerHTML = '—';
+    }
+})();
+</script>
+
 {% endblock content %}

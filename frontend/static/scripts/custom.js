@@ -83,8 +83,16 @@ $(document).ready(function(){
             success: function(response){
                 console.log(response);
                 $(".room-count").text(response.total_selected_items);
-                button.html("<i class= 'fas fa-check'></>Added To Selection")
+                button.html("<i class='fas fa-check'></i> Added To Selection");
 
+                // Show a toast confirmation
+                const Toast = Swal.mixin({
+                    toast: true,
+                    position: 'top',
+                    showConfirmButton: false,
+                    timer: 2000,
+                });
+                Toast.fire({ icon: 'success', title: 'Room added to selection!' });
             }
             
         })
