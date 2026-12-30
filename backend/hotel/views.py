@@ -170,7 +170,6 @@ def selected_rooms(request):
             booking.before_discount += float(total)
             booking.save()
 
-            messages.success(request, "Checkout Now!")
             return redirect("hotel:checkout", booking.booking_id)
 
         hotel = None
@@ -226,6 +225,7 @@ def selected_rooms(request):
             "checkout": checkout,
             "hotel": hotel,
             "room_types": room_types,
+            "current_room_type": room_type,
             "prefill_name": prefill_name,
             "prefill_email": prefill_email,
             "prefill_phone": prefill_phone,
@@ -325,6 +325,11 @@ def payment_success(request, booking_id):
                 booking.payment_status = "paid"
                 booking.is_active = True
                 booking.save()
+
+                # Mark all booked rooms as unavailable
+                for room in booking.room.all():
+                    room.is_available = False
+                    room.save()
 
                 # Only create a notification if the user is authenticated
                 if request.user.is_authenticated:

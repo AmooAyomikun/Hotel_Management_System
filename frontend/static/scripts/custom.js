@@ -50,6 +50,8 @@ $(document).off("click", ".add-to-selection").on("click", ".add-to-selection", f
 
     // ── Capacity validation ──────────────────────────────────────────────────
     if (!isNaN(room_capacity) && room_capacity > 0 && total_guests > room_capacity) {
+        // Read hotel detail URL from a hidden field set in the template
+        let hotel_url = $("#hotel_detail_url").val() || document.referrer || "/";
         Swal.fire({
             icon: 'warning',
             title: 'Too Many Guests',
@@ -58,6 +60,8 @@ $(document).off("click", ".add-to-selection").on("click", ".add-to-selection", f
                   'Please go back and reduce the number of guests, or choose a room with a higher capacity.',
             confirmButtonColor: '#8400ff',
             confirmButtonText: 'OK, Go Back',
+        }).then(function() {
+            window.location.href = hotel_url;
         });
         return false; // hard stop
     }

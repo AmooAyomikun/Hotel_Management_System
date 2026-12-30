@@ -84,7 +84,9 @@
                             <select name="room-type" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:4px;">
                                 <option value="">-- Select Room Type --</option>
                                 {% for r in room_types %}
-                                    <option value="{{ r.slug }}">{{ r.type }} — ₦{{ r.price }}/night</option>
+                                    <option value="{{ r.slug }}" {% if r.id == current_room_type.id %}selected{% endif %}>
+                                        {{ r.type }} — ₦{{ r.price }}/night
+                                    </option>
                                 {% endfor %}
                             </select>
                         </div>

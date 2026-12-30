@@ -96,6 +96,7 @@
         <input type="hidden" value="{{ checkout }}" id="checkout">
         <input type="hidden" value="{{ adult }}" id="adult">
         <input type="hidden" value="{{ children }}" id="children">
+        <input type="hidden" value="{% url 'hotel:hotel_detail' hotel.slug %}" id="hotel_detail_url">
 
     </div>
 </section>
