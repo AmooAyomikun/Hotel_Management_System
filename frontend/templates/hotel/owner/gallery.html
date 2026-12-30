@@ -1,0 +1,104 @@
+{% extends 'hotel/owner/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<span style="color:#ccc; margin:0 6px;">/</span>
+<a href="{% url 'hotel:owner_edit_hotel' hotel.slug %}" style="color:#555; font-size:14px; text-decoration:none;">{{ hotel.name }}</a>
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">Gallery</span>
+{% endblock %}
+
+{% block owner_content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px;">
+    <div>
+        <h2 style="font-size:24px; font-weight:800; margin:0 0 4px;">Hotel Gallery</h2>
+        <p style="color:#888; font-size:14px; margin:0;">{{ hotel.name }} — {{ gallery.count }} image{{ gallery.count|pluralize }}</p>
+    </div>
+    <a href="{% url 'hotel:owner_dashboard' %}" class="button border" style="padding:9px 18px; font-size:13px;">
+        <i class="fa fa-arrow-left"></i> Dashboard
+    </a>
+</div>
+
+<!-- Quick nav -->
+<div style="display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap;">
+    <a href="{% url 'hotel:owner_edit_hotel' hotel.slug %}"
+       style="background:#f8f9fa; color:#555; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+        <i class="fa fa-edit"></i> Edit Hotel
+    </a>
+    <a href="{% url 'hotel:owner_room_types' hotel.slug %}"
+       style="background:#f0e8ff; color:#8400ff; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+        <i class="fa fa-bed"></i> Rooms
+    </a>
+    <a href="{% url 'hotel:owner_hotel_bookings' hotel.slug %}"
+       style="background:#f0fff4; color:#27ae60; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+        <i class="fa fa-list"></i> Bookings
+    </a>
+</div>
+
+<!-- Upload form -->
+<div style="background:#fff; border-radius:12px; padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.07); margin-bottom:25px;">
+    <h4 style="margin:0 0 15px; font-size:16px; font-weight:700;">
+        <i class="fa fa-upload" style="color:#8400ff;"></i> Upload New Images
+    </h4>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="border:2px dashed #e0d0ff; border-radius:10px; padding:30px; text-align:center; margin-bottom:16px; cursor:pointer;"
+             onclick="document.getElementById('gallery-upload').click();">
+            <i class="fa fa-cloud-upload" style="font-size:36px; color:#8400ff; margin-bottom:10px; display:block;"></i>
+            <p style="margin:0 0 6px; font-weight:600; color:#555;">Click to select images</p>
+            <p style="margin:0; font-size:13px; color:#aaa;">JPG, PNG, WEBP — select multiple at once</p>
+            <input type="file" id="gallery-upload" name="images" multiple accept="image/*"
+                   onchange="updateFileLabel(this)"
+                   style="display:none;">
+        </div>
+        <p id="file-label" style="text-align:center; color:#888; font-size:13px; margin-bottom:14px;">No files selected</p>
+        <button type="submit" class="button" style="width:100%; background:#8400ff; border-color:#8400ff; padding:12px;">
+            <i class="fa fa-upload"></i> Upload Images
+        </button>
+    </form>
+</div>
+
+<!-- Gallery grid -->
+{% if gallery %}
+<div class="row">
+    {% for img in gallery %}
+    <div class="col-md-4 col-sm-6" style="margin-bottom:20px;">
+        <div style="background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.07); position:relative;">
+            <img src="{{ img.image.url }}" alt="Gallery"
+                 style="width:100%; height:180px; object-fit:cover; display:block;">
+            <div style="padding:10px 12px;">
+                <form method="POST" action="{% url 'hotel:owner_delete_gallery_image' hotel.slug img.id %}"
+                      onsubmit="return confirm('Delete this image?');">
+                    {% csrf_token %}
+                    <button type="submit"
+                            style="width:100%; background:none; border:1px solid #ffd5d5; color:#e74c3c; padding:7px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer;">
+                        <i class="fa fa-trash"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:40px; background:#fff; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+    <i class="fa fa-picture-o" style="font-size:40px; color:#ddd; display:block; margin-bottom:12px;"></i>
+    <p style="color:#aaa; font-size:14px; margin:0;">No gallery images yet. Upload some above.</p>
+</div>
+{% endif %}
+
+<script>
+function updateFileLabel(input) {
+    var label = document.getElementById('file-label');
+    if (input.files.length > 0) {
+        label.textContent = input.files.length + ' file(s) selected';
+        label.style.color = '#8400ff';
+    } else {
+        label.textContent = 'No files selected';
+        label.style.color = '#888';
+    }
+}
+</script>
+
+{% endblock owner_content %}

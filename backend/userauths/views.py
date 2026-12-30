@@ -194,33 +194,3 @@ def password_reset_done(request):
         "debug": settings.DEBUG,
         "debug_url": None,
     })
-
-
-from django.http import HttpResponse
-
-def password_reset_diag(request):
-    """Temporary diagnostic — tests Resend HTTP API."""
-    lines = []
-    try:
-        from django.conf import settings
-        resend_key = getattr(settings, 'RESEND_API_KEY', '')
-        lines.append(f"RESEND_API_KEY set: {bool(resend_key)}")
-
-        if resend_key:
-            import resend
-            resend.api_key = resend_key
-            result = resend.Emails.send({
-                "from": "HMS <onboarding@resend.dev>",
-                "to": ["ayomikunamoo89@gmail.com"],
-                "subject": "HMS Test Email",
-                "text": "This is a test email from HMS on Render.",
-            })
-            lines.append(f"Email sent via Resend API: {result}")
-        else:
-            lines.append("RESEND_API_KEY not set")
-    except Exception as e:
-        import traceback
-        lines.append(f"ERROR: {e}")
-        lines.append(f"<pre>{traceback.format_exc()}</pre>")
-
-    return HttpResponse("<br>".join(lines), content_type="text/html")

@@ -1,0 +1,67 @@
+{% extends 'hotel/owner/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<span style="color:#ccc; margin:0 6px;">/</span>
+<a href="{% url 'hotel:owner_room_types' hotel.slug %}" style="color:#555; font-size:14px;">{{ hotel.name }} — Room Types</a>
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">{{ action }}</span>
+{% endblock %}
+
+{% block owner_content %}
+<div style="max-width:550px; margin:0 auto;">
+    <h2 style="font-size:24px; font-weight:800; margin:0 0 6px;">{{ action }} Room Type</h2>
+    <p style="color:#888; font-size:14px; margin:0 0 25px;">{{ hotel.name }}</p>
+
+    <div style="background:#fff; border-radius:14px; padding:35px; box-shadow:0 2px 14px rgba(0,0,0,0.07);">
+
+        {% if form.errors %}
+        <div style="background:#ffeaea; border-left:4px solid #e74c3c; padding:12px 16px; border-radius:6px; margin-bottom:20px;">
+            <strong>Please fix the errors below:</strong>
+            <ul style="margin:8px 0 0 18px;">
+                {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">Room Type Name *</label>
+                {{ form.type }}
+                <small style="color:#aaa; display:block; margin-top:4px;">e.g. Standard, Deluxe, Suite, Family</small>
+                {% if form.type.errors %}<small style="color:#e74c3c;">{{ form.type.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">Price per Night (₦) *</label>
+                {{ form.price }}
+                {% if form.price.errors %}<small style="color:#e74c3c;">{{ form.price.errors|join:", " }}</small>{% endif %}
+            </div>
+
+            <div class="row">
+                <div class="col-md-6" style="margin-bottom:18px;">
+                    <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">Number of Beds *</label>
+                    {{ form.number_of_beds }}
+                    {% if form.number_of_beds.errors %}<small style="color:#e74c3c;">{{ form.number_of_beds.errors|join:", " }}</small>{% endif %}
+                </div>
+                <div class="col-md-6" style="margin-bottom:18px;">
+                    <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">Room Capacity (guests) *</label>
+                    {{ form.room_capacity }}
+                    {% if form.room_capacity.errors %}<small style="color:#e74c3c;">{{ form.room_capacity.errors|join:", " }}</small>{% endif %}
+                </div>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-top:10px;">
+                <button type="submit" class="button" style="flex:1; background:#8400ff; border-color:#8400ff; padding:13px;">
+                    <i class="fa fa-save"></i> {{ action }} Room Type
+                </button>
+                <a href="{% url 'hotel:owner_room_types' hotel.slug %}" class="button border" style="flex:1; text-align:center; padding:13px;">
+                    <i class="fa fa-arrow-left"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock owner_content %}

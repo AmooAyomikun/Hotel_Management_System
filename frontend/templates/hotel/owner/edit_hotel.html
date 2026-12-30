@@ -1,0 +1,143 @@
+{% extends 'hotel/owner/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">{{ hotel.name }}</span>
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">Edit</span>
+{% endblock %}
+
+{% block owner_content %}
+
+<div style="max-width:800px; margin:0 auto;">
+
+    <!-- Page header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px;">
+        <div>
+            <h2 style="font-size:24px; font-weight:800; margin:0 0 4px;">Edit Hotel</h2>
+            <p style="color:#888; font-size:14px; margin:0;">{{ hotel.name }}</p>
+        </div>
+        <!-- Quick nav pills -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="{% url 'hotel:owner_room_types' hotel.slug %}"
+               style="background:#f0e8ff; color:#8400ff; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+                <i class="fa fa-bed"></i> Rooms
+            </a>
+            <a href="{% url 'hotel:owner_gallery' hotel.slug %}"
+               style="background:#f0f8ff; color:#3498db; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+                <i class="fa fa-picture-o"></i> Gallery
+            </a>
+            <a href="{% url 'hotel:owner_hotel_bookings' hotel.slug %}"
+               style="background:#f0fff4; color:#27ae60; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+                <i class="fa fa-list"></i> Bookings
+            </a>
+            {% if hotel.status == 'Live' %}
+            <a href="{% url 'hotel:hotel_detail' hotel.slug %}" target="_blank"
+               style="background:#f8f9fa; color:#555; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+                <i class="fa fa-external-link"></i> View Live
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Status banner -->
+    <div style="padding:12px 18px; border-radius:8px; margin-bottom:22px; font-size:14px;
+        {% if hotel.status == 'Live' %}background:#f0fff4; border-left:4px solid #27ae60; color:#27ae60;
+        {% elif hotel.status == 'In Review' %}background:#fffbea; border-left:4px solid #f4b400; color:#b7860b;
+        {% else %}background:#ffeaea; border-left:4px solid #e74c3c; color:#e74c3c;{% endif %}">
+        <i class="fa fa-info-circle"></i> &nbsp;<strong>Status: {{ hotel.status }}</strong>
+        {% if hotel.status == 'In Review' %} — Awaiting admin approval before appearing publicly.{% endif %}
+        {% if hotel.status == 'Live' %} — Your hotel is visible to guests.{% endif %}
+    </div>
+
+    <div style="background:#fff; border-radius:14px; padding:35px; box-shadow:0 2px 14px rgba(0,0,0,0.07);">
+
+        {% if form.errors %}
+        <div style="background:#ffeaea; border-left:4px solid #e74c3c; padding:12px 16px; border-radius:6px; margin-bottom:20px;">
+            <strong>Please fix the errors below:</strong>
+            <ul style="margin:8px 0 0 18px; font-size:14px;">
+                {% for field in form %}{% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}{% endfor %}
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+            {% if field.name == 'featured' %}
+            <!-- Featured toggle — replace checkbox with styled toggle -->
+            <div style="margin-bottom:20px; padding:16px 18px; background:#f8f9fa; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <p style="margin:0; font-weight:600; font-size:14px;">Feature on Homepage</p>
+                    <p style="margin:0; color:#888; font-size:13px;">Featured hotels appear in the main carousel.</p>
+                </div>
+                <label class="hms-toggle" style="flex-shrink:0; margin-left:20px; cursor:pointer;">
+                    <input type="checkbox" name="featured" id="id_featured" {% if form.featured.value %}checked{% endif %}
+                           style="opacity:0; width:0; height:0; position:absolute;">
+                    <span class="hms-toggle-slider"></span>
+                </label>
+            </div>
+            {% elif field.name == 'description' %}
+            <div style="margin-bottom:20px;">
+                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                    {{ field.label }}
+                </label>
+                {{ field }}
+                {% if field.errors %}<small style="color:#e74c3c; display:block; margin-top:4px;">{{ field.errors|join:", " }}</small>{% endif %}
+            </div>
+            {% else %}
+            <div style="margin-bottom:20px;">
+                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                    {{ field.label }}{% if field.field.required %} <span style="color:#e74c3c;">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}<small style="color:#e74c3c; display:block; margin-top:4px;">{{ field.errors|join:", " }}</small>{% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {% if hotel.image %}
+            <div style="margin-bottom:20px; padding:14px; background:#f8f9fa; border-radius:8px;">
+                <p style="font-size:13px; color:#666; margin:0 0 10px;"><strong>Current cover image:</strong></p>
+                <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}"
+                     style="max-height:140px; border-radius:8px; object-fit:cover;">
+                <p style="font-size:12px; color:#aaa; margin:8px 0 0;">Upload a new image above to replace it.</p>
+            </div>
+            {% endif %}
+
+            <div style="display:flex; gap:12px; margin-top:10px;">
+                <button type="submit" class="button"
+                        style="flex:1; background:#8400ff; border-color:#8400ff; padding:13px; font-size:15px;">
+                    <i class="fa fa-save"></i> Save Changes
+                </button>
+                <a href="{% url 'hotel:owner_dashboard' %}" class="button border"
+                   style="flex:1; text-align:center; padding:13px; font-size:15px;">
+                    <i class="fa fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toggle CSS -->
+<style>
+.hms-toggle { position:relative; display:inline-block; width:52px; height:28px; }
+.hms-toggle input { opacity:0; width:0; height:0; }
+.hms-toggle-slider {
+    position:absolute; top:0; left:0; right:0; bottom:0;
+    background:#ccc; border-radius:28px; transition:.3s; cursor:pointer;
+}
+.hms-toggle-slider:before {
+    content:""; position:absolute; width:22px; height:22px;
+    left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.hms-toggle input:checked + .hms-toggle-slider { background:#8400ff; }
+.hms-toggle input:checked + .hms-toggle-slider:before { transform:translateX(24px); }
+</style>
+
+{{ form.media }}
+{% endblock owner_content %}

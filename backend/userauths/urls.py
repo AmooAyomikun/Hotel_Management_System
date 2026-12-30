@@ -12,7 +12,6 @@ urlpatterns = [
     # Forgot password — custom views so we can show the link in DEBUG mode
     path("password-reset/", views.password_reset_request, name="password_reset"),
     path("password-reset/done/", views.password_reset_done, name="password_reset_done"),
-    path("password-reset/diag/", views.password_reset_diag, name="password_reset_diag"),
 
     # Django built-ins handle the confirm + complete steps (token validation is complex)
     path("password-reset/confirm/<uidb64>/<token>/",

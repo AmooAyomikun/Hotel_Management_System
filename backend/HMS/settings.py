@@ -50,6 +50,9 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Humanize — provides intcomma, naturalday etc.
+    'django.contrib.humanize',
+
     # Custom apps
     'hotel',
     'addon',

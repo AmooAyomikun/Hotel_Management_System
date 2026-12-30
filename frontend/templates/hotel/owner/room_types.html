@@ -1,0 +1,107 @@
+{% extends 'hotel/owner/base.html' %}
+{% load static humanize %}
+
+{% block breadcrumb %}
+<span style="color:#ccc; margin:0 6px;">/</span>
+<a href="{% url 'hotel:owner_edit_hotel' hotel.slug %}" style="color:#555; font-size:14px; text-decoration:none;">{{ hotel.name }}</a>
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">Room Types</span>
+{% endblock %}
+
+{% block owner_content %}
+
+<!-- Page header -->
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px;">
+    <div>
+        <h2 style="font-size:24px; font-weight:800; margin:0 0 4px;">Room Types</h2>
+        <p style="color:#888; font-size:14px; margin:0;">{{ hotel.name }}</p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'hotel:owner_add_room_type' hotel.slug %}" class="button"
+           style="background:#8400ff; border-color:#8400ff; padding:9px 18px; font-size:13px;">
+            <i class="fa fa-plus"></i> Add Room Type
+        </a>
+        <a href="{% url 'hotel:owner_dashboard' %}" class="button border"
+           style="padding:9px 18px; font-size:13px;">
+            <i class="fa fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Quick nav -->
+<div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+    <a href="{% url 'hotel:owner_edit_hotel' hotel.slug %}"
+       style="background:#f8f9fa; color:#555; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+        <i class="fa fa-edit"></i> Edit Hotel
+    </a>
+    <a href="{% url 'hotel:owner_gallery' hotel.slug %}"
+       style="background:#f0f8ff; color:#3498db; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+        <i class="fa fa-picture-o"></i> Gallery
+    </a>
+    <a href="{% url 'hotel:owner_hotel_bookings' hotel.slug %}"
+       style="background:#f0fff4; color:#27ae60; padding:7px 14px; border-radius:20px; font-size:13px; font-weight:600; text-decoration:none;">
+        <i class="fa fa-list"></i> Bookings
+    </a>
+</div>
+
+{% if room_types %}
+<div class="row">
+    {% for rt in room_types %}
+    <div class="col-md-6 col-lg-4" style="margin-bottom:20px;">
+        <div style="background:#fff; border-radius:12px; padding:22px; box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div>
+                    <h4 style="margin:0 0 4px; font-size:17px; font-weight:700;">{{ rt.type }}</h4>
+                    <span style="font-size:22px; font-weight:800; color:#8400ff;">₦{{ rt.price|floatformat:0|intcomma }}</span>
+                    <span style="font-size:12px; color:#aaa;">/night</span>
+                </div>
+                <span style="background:#f0e8ff; color:#8400ff; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap;">
+                    {{ rt.room_count }} room{{ rt.room_count|pluralize }}
+                </span>
+            </div>
+
+            <div style="display:flex; gap:12px; margin-bottom:16px; font-size:13px; color:#666;">
+                <span><i class="fa fa-bed" style="color:#8400ff;"></i> {{ rt.number_of_beds }} bed{{ rt.number_of_beds|pluralize }}</span>
+                <span style="color:#ddd;">|</span>
+                <span><i class="fa fa-users" style="color:#8400ff;"></i> {{ rt.room_capacity }} guest{{ rt.room_capacity|pluralize }}</span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; gap:8px;">
+                    <a href="{% url 'hotel:owner_rooms' hotel.slug rt.slug %}"
+                       style="flex:1; text-align:center; background:#f0e8ff; color:#8400ff; padding:9px 8px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none;">
+                        <i class="fa fa-bed"></i> Manage Rooms
+                    </a>
+                    <a href="{% url 'hotel:owner_edit_room_type' hotel.slug rt.slug %}"
+                       style="flex:1; text-align:center; background:#f8f9fa; color:#555; padding:9px 8px; border-radius:8px; font-size:13px; font-weight:600; text-decoration:none;">
+                        <i class="fa fa-edit"></i> Edit
+                    </a>
+                </div>
+                <form method="POST" action="{% url 'hotel:owner_delete_room_type' hotel.slug rt.slug %}"
+                      onsubmit="return confirm('Delete room type \'{{ rt.type }}\'? All rooms under it will also be deleted.');">
+                    {% csrf_token %}
+                    <button type="submit"
+                            style="width:100%; background:none; border:1px solid #ffd5d5; color:#e74c3c; padding:8px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer;">
+                        <i class="fa fa-trash"></i> Delete Room Type
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center; padding:60px; background:#fff; border-radius:14px; box-shadow:0 2px 14px rgba(0,0,0,0.06);">
+    <i class="fa fa-bed" style="font-size:48px; color:#ddd; display:block; margin-bottom:14px;"></i>
+    <h4 style="color:#888; margin-bottom:10px;">No room types yet.</h4>
+    <p style="color:#aaa; font-size:14px; margin-bottom:20px;">
+        Add a room type (e.g. Standard, Deluxe) first, then add individual rooms under it.
+    </p>
+    <a href="{% url 'hotel:owner_add_room_type' hotel.slug %}" class="button"
+       style="background:#8400ff; border-color:#8400ff;">
+        <i class="fa fa-plus"></i> Add First Room Type
+    </a>
+</div>
+{% endif %}
+
+{% endblock owner_content %}

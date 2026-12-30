@@ -893,3 +893,235 @@ def calculate_distance(lat1, lon1, lat2, lon2):
 #     # Implement the Haversine formula or use a library to calculate the distance
 #     from geopy.distance import geodesic
 #     return geodesic((lat1, lon1), (lat2, lon2)).meters
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# HOTEL OWNER DASHBOARD VIEWS
+# ─────────────────────────────────────────────────────────────────────────────
+
+from hotel.forms import HotelEditForm, RoomTypeForm, RoomForm
+from django.contrib.auth.decorators import login_required
+from django.db.models import Sum, Count
+
+
+def owner_required(view_func):
+    """Decorator: user must own the hotel identified by slug kwarg."""
+    from functools import wraps
+    @wraps(view_func)
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        slug = kwargs.get('slug')
+        if slug:
+            hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+            kwargs['hotel'] = hotel
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+@login_required
+def owner_dashboard(request):
+    """Owner's main dashboard — lists all their hotels with key stats."""
+    hotels = Hotel.objects.filter(user=request.user).order_by('-date')
+
+    hotels_data = []
+    total_bookings = 0
+    total_revenue = 0
+
+    for hotel in hotels:
+        bookings = Booking.objects.filter(hotel=hotel, payment_status='paid')
+        revenue = bookings.aggregate(total=Sum('total'))['total'] or 0
+        b_count = bookings.count()
+        total_bookings += b_count
+        total_revenue += revenue
+        hotels_data.append({
+            'hotel': hotel,
+            'booking_count': b_count,
+            'total_revenue': revenue,
+            'room_count': Room.objects.filter(hotel=hotel).count(),
+            'room_type_count': RoomType.objects.filter(hotel=hotel).count(),
+        })
+
+    context = {
+        'hotels_data': hotels_data,
+        'total_hotels': len(hotels_data),
+        'total_bookings': total_bookings,
+        'total_revenue': total_revenue,
+    }
+    return render(request, 'hotel/owner/dashboard.html', context)
+
+
+@login_required
+def owner_edit_hotel(request, slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+
+    if request.method == 'POST':
+        form = HotelEditForm(request.POST, request.FILES, instance=hotel)
+        if form.is_valid():
+            form.save()
+            # Re-geocode if address changed
+            try:
+                from hotel.management.commands.update_coordinates import geocode_address
+                lat, lon = geocode_address(hotel.address)
+                if lat and lon:
+                    hotel.latitude = lat
+                    hotel.longitude = lon
+                    hotel.save()
+            except Exception:
+                pass
+            messages.success(request, f'"{hotel.name}" updated successfully.')
+            return redirect('hotel:owner_dashboard')
+        else:
+            messages.error(request, 'Please fix the errors below.')
+    else:
+        form = HotelEditForm(instance=hotel)
+
+    context = {'hotel': hotel, 'form': form}
+    return render(request, 'hotel/owner/edit_hotel.html', context)
+
+
+@login_required
+def owner_room_types(request, slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    room_types = RoomType.objects.filter(hotel=hotel).annotate(
+        room_count=Count('room')
+    )
+    context = {'hotel': hotel, 'room_types': room_types}
+    return render(request, 'hotel/owner/room_types.html', context)
+
+
+@login_required
+def owner_add_room_type(request, slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+
+    if request.method == 'POST':
+        form = RoomTypeForm(request.POST)
+        if form.is_valid():
+            rt = form.save(commit=False)
+            rt.hotel = hotel
+            rt.save()
+            messages.success(request, f'Room type "{rt.type}" added.')
+            return redirect('hotel:owner_room_types', slug=hotel.slug)
+        else:
+            messages.error(request, 'Please fix the errors below.')
+    else:
+        form = RoomTypeForm()
+
+    context = {'hotel': hotel, 'form': form, 'action': 'Add'}
+    return render(request, 'hotel/owner/room_type_form.html', context)
+
+
+@login_required
+def owner_edit_room_type(request, slug, rt_slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
+
+    if request.method == 'POST':
+        form = RoomTypeForm(request.POST, instance=room_type)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Room type "{room_type.type}" updated.')
+            return redirect('hotel:owner_room_types', slug=hotel.slug)
+        else:
+            messages.error(request, 'Please fix the errors below.')
+    else:
+        form = RoomTypeForm(instance=room_type)
+
+    context = {'hotel': hotel, 'room_type': room_type, 'form': form, 'action': 'Edit'}
+    return render(request, 'hotel/owner/room_type_form.html', context)
+
+
+@login_required
+def owner_delete_room_type(request, slug, rt_slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
+    if request.method == 'POST':
+        name = room_type.type
+        room_type.delete()
+        messages.success(request, f'Room type "{name}" deleted.')
+    return redirect('hotel:owner_room_types', slug=hotel.slug)
+
+
+@login_required
+def owner_rooms(request, slug, rt_slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
+    rooms = Room.objects.filter(hotel=hotel, room_type=room_type).order_by('room_number')
+    context = {'hotel': hotel, 'room_type': room_type, 'rooms': rooms}
+    return render(request, 'hotel/owner/rooms.html', context)
+
+
+@login_required
+def owner_add_room(request, slug, rt_slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
+
+    if request.method == 'POST':
+        form = RoomForm(request.POST)
+        if form.is_valid():
+            room = form.save(commit=False)
+            room.hotel = hotel
+            room.room_type = room_type
+            room.is_available = True
+            room.save()
+            messages.success(request, f'Room {room.room_number} added.')
+            return redirect('hotel:owner_rooms', slug=hotel.slug, rt_slug=room_type.slug)
+        else:
+            messages.error(request, 'Please fix the errors below.')
+    else:
+        form = RoomForm()
+
+    context = {'hotel': hotel, 'room_type': room_type, 'form': form}
+    return render(request, 'hotel/owner/room_form.html', context)
+
+
+@login_required
+def owner_delete_room(request, slug, rt_slug, room_id, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
+    room = get_object_or_404(Room, id=room_id, hotel=hotel, room_type=room_type)
+    if request.method == 'POST':
+        room_number = room.room_number
+        room.delete()
+        messages.success(request, f'Room {room_number} deleted.')
+    return redirect('hotel:owner_rooms', slug=hotel.slug, rt_slug=room_type.slug)
+
+
+@login_required
+def owner_hotel_bookings(request, slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    bookings = Booking.objects.filter(
+        hotel=hotel, payment_status='paid'
+    ).order_by('-date').select_related('user', 'room_type')
+
+    total_revenue = bookings.aggregate(total=Sum('total'))['total'] or 0
+
+    context = {
+        'hotel': hotel,
+        'bookings': bookings,
+        'total_revenue': total_revenue,
+    }
+    return render(request, 'hotel/owner/bookings.html', context)
+
+
+@login_required
+def owner_gallery(request, slug, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    if request.method == 'POST':
+        images = request.FILES.getlist('images')
+        if images:
+            for img in images:
+                HotelGallery.objects.create(hotel=hotel, image=img)
+            messages.success(request, f'{len(images)} image(s) uploaded.')
+        return redirect('hotel:owner_gallery', slug=hotel.slug)
+    gallery = HotelGallery.objects.filter(hotel=hotel)
+    return render(request, 'hotel/owner/gallery.html', {'hotel': hotel, 'gallery': gallery})
+
+
+@login_required
+def owner_delete_gallery_image(request, slug, img_id, **kwargs):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    img = get_object_or_404(HotelGallery, id=img_id, hotel=hotel)
+    if request.method == 'POST':
+        img.delete()
+        messages.success(request, 'Image deleted.')
+    return redirect('hotel:owner_gallery', slug=hotel.slug)

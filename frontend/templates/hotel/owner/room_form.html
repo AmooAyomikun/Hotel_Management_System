@@ -1,0 +1,38 @@
+{% extends 'hotel/owner/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<span style="color:#ccc; margin:0 6px;">/</span>
+<a href="{% url 'hotel:owner_rooms' hotel.slug room_type.slug %}" style="color:#555; font-size:14px;">{{ hotel.name }} — {{ room_type.type }} Rooms</a>
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">Add Room</span>
+{% endblock %}
+
+{% block owner_content %}
+<div style="max-width:450px; margin:0 auto;">
+    <h2 style="font-size:24px; font-weight:800; margin:0 0 6px;">Add Room</h2>
+    <p style="color:#888; font-size:14px; margin:0 0 25px;">
+        {{ hotel.name }} — {{ room_type.type }} (₦{{ room_type.price|floatformat:0 }}/night)
+    </p>
+
+    <div style="background:#fff; border-radius:14px; padding:35px; box-shadow:0 2px 14px rgba(0,0,0,0.07);">
+        <form method="POST">
+            {% csrf_token %}
+            <div style="margin-bottom:24px;">
+                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">Room Number *</label>
+                {{ form.room_number }}
+                <small style="color:#aaa; display:block; margin-top:4px;">e.g. 101, 202, A1, Suite-1</small>
+                {% if form.room_number.errors %}<small style="color:#e74c3c;">{{ form.room_number.errors|join:", " }}</small>{% endif %}
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button type="submit" class="button" style="flex:1; background:#8400ff; border-color:#8400ff; padding:13px;">
+                    <i class="fa fa-plus"></i> Add Room
+                </button>
+                <a href="{% url 'hotel:owner_rooms' hotel.slug room_type.slug %}" class="button border" style="flex:1; text-align:center; padding:13px;">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock owner_content %}

@@ -1,0 +1,79 @@
+{% extends 'hotel/owner/base.html' %}
+{% load static humanize %}
+
+{% block breadcrumb %}
+<span style="color:#ccc; margin:0 6px;">/</span>
+<a href="{% url 'hotel:owner_edit_hotel' hotel.slug %}" style="color:#555; font-size:14px;">{{ hotel.name }}</a>
+<span style="color:#ccc; margin:0 6px;">/</span>
+<span style="color:#888; font-size:14px;">Bookings</span>
+{% endblock %}
+
+{% block owner_content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:12px;">
+    <div>
+        <h2 style="font-size:24px; font-weight:800; margin:0 0 4px;">Bookings — {{ hotel.name }}</h2>
+        <p style="color:#888; font-size:14px; margin:0;">
+            {{ bookings.count }} paid booking{{ bookings.count|pluralize }} &nbsp;·&nbsp;
+            Total revenue: <strong style="color:#27ae60;">₦{{ total_revenue|floatformat:2 }}</strong>
+        </p>
+    </div>
+</div>
+
+{% if bookings %}
+<div style="background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 14px rgba(0,0,0,0.07);">
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; min-width:700px;">
+            <thead>
+                <tr style="background:#f8f9fa; border-bottom:2px solid #eee;">
+                    <th style="padding:14px 18px; text-align:left; font-size:13px; color:#555; font-weight:600;">Booking ID</th>
+                    <th style="padding:14px 18px; text-align:left; font-size:13px; color:#555; font-weight:600;">Guest</th>
+                    <th style="padding:14px 18px; text-align:left; font-size:13px; color:#555; font-weight:600;">Room Type</th>
+                    <th style="padding:14px 18px; text-align:center; font-size:13px; color:#555; font-weight:600;">Check-in</th>
+                    <th style="padding:14px 18px; text-align:center; font-size:13px; color:#555; font-weight:600;">Check-out</th>
+                    <th style="padding:14px 18px; text-align:center; font-size:13px; color:#555; font-weight:600;">Nights</th>
+                    <th style="padding:14px 18px; text-align:right; font-size:13px; color:#555; font-weight:600;">Total</th>
+                    <th style="padding:14px 18px; text-align:center; font-size:13px; color:#555; font-weight:600;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bookings %}
+                <tr style="border-bottom:1px solid #f5f5f5; {% if forloop.last %}border-bottom:none;{% endif %}">
+                    <td style="padding:14px 18px; font-family:monospace; font-size:13px; color:#8400ff;">{{ b.booking_id }}</td>
+                    <td style="padding:14px 18px;">
+                        <div style="font-size:14px; font-weight:600;">{{ b.full_name }}</div>
+                        <div style="font-size:12px; color:#aaa;">{{ b.email }}</div>
+                    </td>
+                    <td style="padding:14px 18px; font-size:14px;">{{ b.room_type.type }}</td>
+                    <td style="padding:14px 18px; text-align:center; font-size:13px;">{{ b.check_in_date }}</td>
+                    <td style="padding:14px 18px; text-align:center; font-size:13px;">{{ b.check_out_date }}</td>
+                    <td style="padding:14px 18px; text-align:center; font-size:13px; font-weight:600;">{{ b.total_days }}</td>
+                    <td style="padding:14px 18px; text-align:right; font-size:14px; font-weight:700; color:#27ae60;">₦{{ b.total|floatformat:2|intcomma }}</td>
+                    <td style="padding:14px 18px; text-align:center;">
+                        <span style="background:{% if b.payment_status == 'paid' %}#f0fff4; color:#27ae60;{% else %}#ffeaea; color:#e74c3c;{% endif %} padding:4px 10px; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase;">
+                            {{ b.payment_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="background:#f8f9fa; border-top:2px solid #eee;">
+                    <td colspan="6" style="padding:14px 18px; font-weight:700; font-size:14px;">Total Revenue</td>
+                    <td style="padding:14px 18px; text-align:right; font-weight:800; font-size:16px; color:#27ae60;">₦{{ total_revenue|floatformat:2|intcomma }}</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<div style="text-align:center; padding:60px; background:#fff; border-radius:14px; box-shadow:0 2px 14px rgba(0,0,0,0.06);">
+    <i class="fa fa-calendar" style="font-size:48px; color:#ddd; display:block; margin-bottom:14px;"></i>
+    <h4 style="color:#888; margin-bottom:10px;">No bookings yet.</h4>
+    <p style="color:#aaa; font-size:14px;">Bookings for {{ hotel.name }} will appear here once guests make paid reservations.</p>
+</div>
+{% endif %}
+
+{% endblock owner_content %}
