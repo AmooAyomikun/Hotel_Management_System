@@ -100,6 +100,9 @@ def loginViewTemp(request):
 
         if user_auth is not None:
             login(request, user_auth)
+            # Keep the session auth hash in sync after any password change
+            from django.contrib.auth import update_session_auth_hash
+            update_session_auth_hash(request, user_auth)
             messages.success(request, "You are logged in.")
             next_url = request.GET.get("next", 'hotel:index')
             return redirect(next_url)
@@ -115,3 +118,69 @@ def LogoutView(request):
     return redirect("userauths:sign-in")
 
 
+
+
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.http import urlsafe_base64_encode
+from django.utils.encoding import force_bytes
+from django.conf import settings
+
+
+def password_reset_request(request):
+    """
+    Custom password reset request view.
+    In DEBUG mode: stores the reset link in the session so it can be
+    displayed on the next page (no need to dig through the terminal).
+    In production: sends the email normally via Django's built-in mailer.
+    """
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip()
+        try:
+            user = User.objects.get(email=email, is_active=True)
+        except User.DoesNotExist:
+            # Always redirect to done — never reveal whether email exists
+            return redirect("userauths:password_reset_done")
+
+        # Generate the reset link
+        uid   = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+        reset_url = request.build_absolute_uri(
+            f"/user/password-reset/confirm/{uid}/{token}/"
+        )
+
+        if settings.DEBUG and not settings.EMAIL_HOST_USER:
+            # No email credentials configured — store link in session for display
+            request.session["debug_reset_url"] = reset_url
+        else:
+            # Send the actual email (works in both dev and production
+            # as long as EMAIL_HOST_USER is set in .env)
+            from django.core.mail import send_mail
+            subject = "Reset your HMS password"
+            message = (
+                f"Hello {user.username or user.email},\n\n"
+                f"Click the link below to reset your password:\n\n"
+                f"{reset_url}\n\n"
+                f"This link expires in 24 hours.\n\n"
+                f"If you did not request a reset, ignore this email.\n\n"
+                f"— The HMS Team"
+            )
+            try:
+                send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
+            except Exception:
+                # Email failed — fall back to showing link on screen in DEBUG
+                if settings.DEBUG:
+                    request.session["debug_reset_url"] = reset_url
+
+        return redirect("userauths:password_reset_done")
+
+    return render(request, "userauths/password_reset.html")
+
+
+def password_reset_done(request):
+    debug_url = None
+    if settings.DEBUG:
+        debug_url = request.session.pop("debug_reset_url", None)
+    return render(request, "userauths/password_reset_done.html", {
+        "debug": settings.DEBUG,
+        "debug_url": debug_url,
+    })

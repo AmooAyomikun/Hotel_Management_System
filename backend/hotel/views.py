@@ -466,10 +466,6 @@ from django.shortcuts import redirect
 
 @login_required
 def hotelier_add_hotel(request):
-    """
-    View to handle the creation of a new hotel by a hotel owner.
-    Only accessible to authenticated users.
-    """
     if request.method == 'POST':
         form = HotelForm(request.POST, request.FILES)
         if form.is_valid():
@@ -477,9 +473,22 @@ def hotelier_add_hotel(request):
             hotel.user = request.user
             hotel.status = "In Review"
             hotel.save()
+
+            # Geocode the address to populate lat/lng so the hotel
+            # appears in geo-based search results once approved
+            try:
+                from hotel.management.commands.update_coordinates import geocode_address
+                lat, lon = geocode_address(hotel.address)
+                if lat and lon:
+                    hotel.latitude = lat
+                    hotel.longitude = lon
+                    hotel.save()
+            except Exception:
+                pass  # Geocoding failure should never block hotel creation
+
             return redirect('hotel:hotel_submitted', hotel.slug)
         else:
-            messages.error(request, 'Error adding hotel. Please check the form.')
+            messages.error(request, 'Please fix the errors below.')
     else:
         form = HotelForm()
     return render(request, 'hotel/hotelier_add_hotel.html', {'form': form})

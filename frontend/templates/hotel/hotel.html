@@ -193,241 +193,193 @@
     </div>
     <div class="clearfix"></div>
 
-    <section class="fullwidth_block margin-top-65 padding-top-75 padding-bottom-70" data-background-color="#f9f9f9">
+    <!-- All Hotels Modern Carousel -->
+    <section style="background:#f4f6f9; padding:70px 0 80px;">
         <div class="container">
-            <div class="row slick_carousel_slider">
-                <div class="col-md-12">
-                    <h3 class="headline_part centered margin-bottom-45">All Available Hotels <span>Explore the greates places in the city</span></h3>
-                </div>
 
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="simple_slick_carousel_block utf_dots_nav">
-                            
-                            {% for hotel in hotels %}
-                                <div class="utf_carousel_item">
-                                    <a href="{% url 'hotel:hotel_detail' hotel.slug %}" class="utf_listing_item-container compact">
-                                        <div class="utf_listing_item">
-                                            {% if hotel.image %}
-                                                <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}" />
-                                            {% else %}
-                                                <img src="{% static 'images/room-1.jpg' %}" alt="{{ hotel.name }}" />
-                                            {% endif %}
-                                            {% if hotel.featured %}
-                                                <span class="featured_tag">Featured</span>
-                                            {% endif %}
-                                            <span class="utf_open_now">Open Now</span>
-                                            <div class="utf_listing_item_content">
-                                                <div class="utf_listing_prige_block"></div>
-                                                <h3>{{ hotel.name }}</h3>
-                                                <span><i class="fa fa-map-marker"></i> {{ hotel.address }}</span>
-                                            </div>
-                                        </div>
-                                        <div class="utf_star_rating_section" data-rating="4.5">
-                                            <div class="utf_counter_star_rating">({{ hotel.average_rating|default:"0" }}/5.0)</div>
-                                            <span class="utf_view_count"><i class="fa fa-eye"></i> {{ hotel.views|default:"0" }}</span>
-                                            <span class="like-icon"></span>
-                                        </div>
-                                    </a>
+            <!-- Header row -->
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:35px; flex-wrap:wrap; gap:15px;">
+                <div>
+                    <p style="color:#8400ff; font-size:13px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; margin:0 0 6px;">Explore Properties</p>
+                    <h2 style="font-size:30px; font-weight:800; color:#1a1a1a; margin:0 0 6px;">All Available Hotels</h2>
+                    <p style="color:#888; font-size:14px; margin:0;">{{ hotels|length }} hotel{{ hotels|length|pluralize }} ready to book</p>
+                </div>
+                <!-- Arrow buttons -->
+                <div style="display:flex; gap:10px;">
+                    <button id="hc-prev" onclick="hotelCarouselMove(-1)"
+                            style="width:46px;height:46px;border-radius:50%;background:#fff;border:2px solid #e8e8e8;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.08);"
+                            onmouseover="this.style.background='#8400ff';this.style.borderColor='#8400ff';this.querySelector('svg').style.stroke='#fff';"
+                            onmouseout="this.style.background='#fff';this.style.borderColor='#e8e8e8';this.querySelector('svg').style.stroke='#8400ff';">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8400ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button id="hc-next" onclick="hotelCarouselMove(1)"
+                            style="width:46px;height:46px;border-radius:50%;background:#8400ff;border:2px solid #8400ff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;box-shadow:0 4px 14px rgba(132,0,255,0.35);"
+                            onmouseover="this.style.background='#6a00cc';this.style.borderColor='#6a00cc';"
+                            onmouseout="this.style.background='#8400ff';this.style.borderColor='#8400ff';">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Carousel — peek shows edge of next card -->
+            <div style="overflow:hidden; margin:0 -10px;">
+                <div id="hc-track" style="display:flex; gap:20px; transition:transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94); will-change:transform; padding:10px 10px 20px;">
+                    {% for hotel in hotels %}
+                    <div class="hc-slide" style="flex-shrink:0; width:calc(31% - 5px);">
+                        <a href="{% url 'hotel:hotel_detail' hotel.slug %}" style="text-decoration:none; color:inherit; display:block; height:100%;">
+                            <div style="background:#fff; border-radius:16px; overflow:hidden; box-shadow:0 2px 20px rgba(0,0,0,0.07); transition:transform 0.3s, box-shadow 0.3s; height:100%;"
+                                 onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 40px rgba(132,0,255,0.18)';"
+                                 onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 2px 20px rgba(0,0,0,0.07)';">
+
+                                <!-- Image with gradient overlay -->
+                                <div style="position:relative; height:210px; overflow:hidden;">
+                                    {% if hotel.image %}
+                                        <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}"
+                                             style="width:100%; height:100%; object-fit:cover; transition:transform 0.5s ease;"
+                                             onmouseover="this.style.transform='scale(1.08)';"
+                                             onmouseout="this.style.transform='scale(1)';">
+                                    {% else %}
+                                        <img src="{% static 'images/room-1.jpg' %}" alt="{{ hotel.name }}"
+                                             style="width:100%; height:100%; object-fit:cover;">
+                                    {% endif %}
+                                    <!-- Subtle bottom gradient -->
+                                    <div style="position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,rgba(0,0,0,0.3));"></div>
+                                    {% if hotel.featured %}
+                                    <span style="position:absolute;top:14px;left:14px;background:#8400ff;color:#fff;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;box-shadow:0 2px 8px rgba(132,0,255,0.4);">★ Featured</span>
+                                    {% endif %}
+                                    <span style="position:absolute;top:14px;right:14px;background:rgba(0,0,0,0.45);color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;backdrop-filter:blur(8px);">● Open Now</span>
                                 </div>
-                            {% empty %}
-                                <p style="padding:20px; color:#999;">No hotels available yet.</p>
-                            {% endfor %}
 
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Browse All Hotels Carousel -->
-    <section style="background:#f4f6f9; padding:70px 0;">
-        <div class="container">
-            <div style="text-align:center; margin-bottom:40px;">
-                <h3 style="font-size:28px; font-weight:700; color:#1a1a1a; margin-bottom:8px;">Browse All Hotels</h3>
-                <p style="color:#888; font-size:15px;">{{ hotels|length }} hotel{{ hotels|length|pluralize }} available · Slide to explore</p>
-            </div>
-
-            <!-- Carousel container -->
-            <div style="position:relative;">
-
-                <!-- Prev arrow -->
-                <button id="hc-prev" onclick="hotelCarouselMove(-1)" style="position:absolute; left:-20px; top:50%; transform:translateY(-50%); z-index:20; width:46px; height:46px; border-radius:50%; background:#fff; border:none; box-shadow:0 4px 16px rgba(0,0,0,0.15); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s, box-shadow 0.2s;"
-                     onmouseover="this.style.background='#8400ff';this.querySelector('svg').style.stroke='#fff';"
-                     onmouseout="this.style.background='#fff';this.querySelector('svg').style.stroke='#8400ff';">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8400ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                </button>
-
-                <!-- Track -->
-                <div style="overflow:hidden; border-radius:12px;">
-                    <div id="hc-track" style="display:flex; transition:transform 0.45s cubic-bezier(0.25,0.46,0.45,0.94); will-change:transform;">
-                        {% for hotel in hotels %}
-                        <div class="hc-slide" style="min-width:calc(33.333% - 14px); margin-right:20px; flex-shrink:0;">
-                            <a href="{% url 'hotel:hotel_detail' hotel.slug %}" style="text-decoration:none; color:inherit; display:block;">
-                                <div style="background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 2px 18px rgba(0,0,0,0.08); transition:transform 0.25s, box-shadow 0.25s;"
-                                     onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='0 12px 32px rgba(132,0,255,0.15)';"
-                                     onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 2px 18px rgba(0,0,0,0.08)';">
-
-                                    <!-- Image -->
-                                    <div style="position:relative; height:200px; overflow:hidden;">
-                                        {% if hotel.image %}
-                                            <img src="{{ hotel.image.url }}" alt="{{ hotel.name }}"
-                                                 style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease;"
-                                                 onmouseover="this.style.transform='scale(1.06)';"
-                                                 onmouseout="this.style.transform='scale(1)';">
-                                        {% else %}
-                                            <img src="{% static 'images/room-1.jpg' %}" alt="{{ hotel.name }}"
-                                                 style="width:100%; height:100%; object-fit:cover;">
-                                        {% endif %}
-                                        {% if hotel.featured %}
-                                        <span style="position:absolute; top:12px; left:12px; background:#8400ff; color:#fff; padding:4px 11px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:0.5px;">★ FEATURED</span>
-                                        {% endif %}
-                                        <span style="position:absolute; top:12px; right:12px; background:rgba(0,0,0,0.5); color:#fff; padding:4px 10px; border-radius:20px; font-size:11px; backdrop-filter:blur(6px);">Open Now</span>
-                                    </div>
-
-                                    <!-- Body -->
-                                    <div style="padding:16px 18px 20px;">
-                                        <h4 style="margin:0 0 6px; font-size:16px; font-weight:700; color:#1a1a1a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ hotel.name }}</h4>
-                                        <p style="margin:0 0 14px; font-size:13px; color:#999; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                            <i class="fa fa-map-marker" style="color:#8400ff; margin-right:4px;"></i>{{ hotel.address }}
-                                        </p>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f2f2f2; padding-top:12px;">
-                                            <div>
-                                                <span style="color:#f4b400; font-size:14px;">★</span>
-                                                <span style="font-size:13px; font-weight:600; color:#333; margin-left:2px;">{{ hotel.average_rating|default:"0" }}</span>
-                                                <span style="font-size:12px; color:#aaa;">/5.0 ({{ hotel.rating_count }})</span>
-                                            </div>
-                                            <span style="background:#f3ecff; color:#8400ff; padding:5px 13px; border-radius:20px; font-size:12px; font-weight:600;">View →</span>
+                                <!-- Card body -->
+                                <div style="padding:18px 20px 20px;">
+                                    <h4 style="margin:0 0 7px;font-size:16px;font-weight:700;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ hotel.name }}</h4>
+                                    <p style="margin:0 0 14px;font-size:13px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="#8400ff" style="margin-right:4px;vertical-align:middle;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                                        {{ hotel.address }}
+                                    </p>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f5f5f5;padding-top:14px;">
+                                        <div style="display:flex;align-items:center;gap:4px;">
+                                            <span style="color:#f4b400;font-size:15px;">★</span>
+                                            <span style="font-size:13px;font-weight:700;color:#333;">{{ hotel.average_rating|default:"0" }}</span>
+                                            <span style="font-size:12px;color:#bbb;">/5 · {{ hotel.rating_count }} review{{ hotel.rating_count|pluralize }}</span>
                                         </div>
+                                        <span style="background:linear-gradient(135deg,#8400ff,#a855f7);color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;box-shadow:0 2px 8px rgba(132,0,255,0.3);">
+                                            View →
+                                        </span>
                                     </div>
                                 </div>
-                            </a>
-                        </div>
-                        {% empty %}
-                        <div style="text-align:center; padding:60px; color:#bbb; width:100%;">
-                            <i class="fa fa-hotel" style="font-size:48px; display:block; margin-bottom:12px;"></i>
-                            <p>No hotels available yet.</p>
-                        </div>
-                        {% endfor %}
+                            </div>
+                        </a>
                     </div>
+                    {% empty %}
+                    <div style="text-align:center;padding:60px;color:#bbb;width:100%;">
+                        <p>No hotels available yet.</p>
+                    </div>
+                    {% endfor %}
                 </div>
-
-                <!-- Next arrow -->
-                <button id="hc-next" onclick="hotelCarouselMove(1)" style="position:absolute; right:-20px; top:50%; transform:translateY(-50%); z-index:20; width:46px; height:46px; border-radius:50%; background:#fff; border:none; box-shadow:0 4px 16px rgba(0,0,0,0.15); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background 0.2s;"
-                     onmouseover="this.style.background='#8400ff';this.querySelector('svg').style.stroke='#fff';"
-                     onmouseout="this.style.background='#fff';this.querySelector('svg').style.stroke='#8400ff';">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8400ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
             </div>
 
-            <!-- Dot indicators -->
-            <div id="hc-dots" style="display:flex; justify-content:center; gap:8px; margin-top:28px;"></div>
+            <!-- Progress dots -->
+            <div id="hc-dots" style="display:flex;justify-content:center;align-items:center;gap:8px;margin-top:24px;"></div>
+
         </div>
     </section>
 
     <script>
     (function() {
-        var track     = document.getElementById('hc-track');
-        var dotsWrap  = document.getElementById('hc-dots');
+        var track    = document.getElementById('hc-track');
+        var dotsWrap = document.getElementById('hc-dots');
         if (!track) return;
 
-        var slides    = track.querySelectorAll('.hc-slide');
-        var total     = slides.length;
+        var slides = Array.prototype.slice.call(track.querySelectorAll('.hc-slide'));
+        var total  = slides.length;
         if (total === 0) return;
-
-        // Responsive: how many slides visible
-        function perView() {
-            return window.innerWidth < 640 ? 1 : window.innerWidth < 1024 ? 2 : 3;
-        }
 
         var current = 0;
 
-        function maxIndex() {
-            return Math.max(0, total - perView());
+        function pv() {
+            var w = window.innerWidth;
+            return w < 640 ? 1 : w < 1024 ? 2 : 3;
         }
 
-        function slideWidth() {
-            // Each slide is calc(100% / perView) - gap
+        function slideW() {
+            return slides[0] ? slides[0].offsetWidth : 0;
+        }
+
+        function maxIdx() { return Math.max(0, total - pv()); }
+
+        function goTo(idx) {
+            current = Math.max(0, Math.min(idx, maxIdx()));
             var gap = 20;
-            var containerWidth = track.parentElement.offsetWidth;
-            return (containerWidth - gap * (perView() - 1)) / perView();
+            track.style.transform = 'translateX(-' + (current * (slideW() + gap)) + 'px)';
+            updateDots();
+            // Dim/brighten arrows
+            document.getElementById('hc-prev').style.opacity = current === 0 ? '0.4' : '1';
+            document.getElementById('hc-next').style.opacity = current >= maxIdx() ? '0.4' : '1';
         }
 
-        function updateSlideWidths() {
-            var w = slideWidth();
-            slides.forEach(function(s) { s.style.minWidth = w + 'px'; });
-        }
+        window.hotelCarouselMove = function(dir) { goTo(current + dir); };
 
         function buildDots() {
             dotsWrap.innerHTML = '';
-            var pages = Math.ceil(total / perView());
+            var pages = Math.ceil(total / pv());
             for (var i = 0; i < pages; i++) {
                 var d = document.createElement('button');
-                d.style.cssText = 'width:8px;height:8px;border-radius:50%;border:none;cursor:pointer;padding:0;transition:all 0.3s;background:#ccc;';
-                d.setAttribute('data-page', i);
-                d.addEventListener('click', (function(page) {
-                    return function() { goTo(page * perView()); };
-                })(i));
+                d.style.cssText = 'width:8px;height:8px;border-radius:50%;border:none;padding:0;cursor:pointer;transition:all 0.3s;background:#ddd;';
+                (function(page) {
+                    d.addEventListener('click', function() { goTo(page * pv()); });
+                })(i);
                 dotsWrap.appendChild(d);
             }
-            updateDots();
         }
 
         function updateDots() {
-            var activePage = Math.round(current / perView());
-            var btns = dotsWrap.querySelectorAll('button');
-            btns.forEach(function(b, i) {
-                b.style.background    = i === activePage ? '#8400ff' : '#ddd';
-                b.style.width         = i === activePage ? '24px' : '8px';
-                b.style.borderRadius  = i === activePage ? '4px' : '50%';
+            var activePage = Math.min(Math.floor(current / pv()), dotsWrap.children.length - 1);
+            Array.prototype.forEach.call(dotsWrap.children, function(d, i) {
+                d.style.background   = i === activePage ? '#8400ff' : '#ddd';
+                d.style.width        = i === activePage ? '28px' : '8px';
+                d.style.borderRadius = i === activePage ? '4px' : '50%';
             });
         }
 
-        function goTo(index) {
-            current = Math.max(0, Math.min(index, maxIndex()));
-            var offset = current * (slideWidth() + 20);
-            track.style.transform = 'translateX(-' + offset + 'px)';
-            updateDots();
-        }
-
-        window.hotelCarouselMove = function(dir) {
-            goTo(current + dir);
-        };
-
-        // Auto-play
-        var timer = setInterval(function() {
-            var next = current + 1 > maxIndex() ? 0 : current + 1;
-            goTo(next);
-        }, 4000);
-
-        // Pause on hover
-        track.addEventListener('mouseenter', function() { clearInterval(timer); });
-        track.addEventListener('mouseleave', function() {
+        // Autoplay
+        var timer;
+        function startAuto() {
             timer = setInterval(function() {
-                var next = current + 1 > maxIndex() ? 0 : current + 1;
-                goTo(next);
+                goTo(current >= maxIdx() ? 0 : current + 1);
             }, 4000);
-        });
+        }
+        function stopAuto() { clearInterval(timer); }
 
-        // Touch / swipe support
-        var touchStartX = 0;
-        track.addEventListener('touchstart', function(e) { touchStartX = e.touches[0].clientX; }, {passive:true});
-        track.addEventListener('touchend', function(e) {
-            var diff = touchStartX - e.changedTouches[0].clientX;
+        track.addEventListener('mouseenter', stopAuto);
+        track.addEventListener('mouseleave', startAuto);
+
+        // Touch swipe
+        var tx = 0;
+        track.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+        track.addEventListener('touchend',   function(e){
+            var diff = tx - e.changedTouches[0].clientX;
             if (Math.abs(diff) > 40) hotelCarouselMove(diff > 0 ? 1 : -1);
         }, {passive:true});
 
-        // Init
-        updateSlideWidths();
-        buildDots();
-        goTo(0);
-
-        window.addEventListener('resize', function() {
-            updateSlideWidths();
+        // Init + resize
+        function init() {
             buildDots();
-            goTo(Math.min(current, maxIndex()));
+            goTo(Math.min(current, maxIdx()));
+            startAuto();
+        }
+
+        // Wait for images/layout to settle
+        window.addEventListener('load', init);
+        window.addEventListener('resize', function() {
+            stopAuto();
+            buildDots();
+            goTo(Math.min(current, maxIdx()));
+            startAuto();
         });
+
+        // Fallback if load already fired
+        if (document.readyState === 'complete') init();
     })();
     </script>
 
