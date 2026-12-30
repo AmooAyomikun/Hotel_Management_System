@@ -126,7 +126,7 @@
           <div id="paypal-button-container"></div>
           <form method="POST" action="https://checkout.flutterwave.com/v3/hosted/pay">
             {% csrf_token %}
-               <input type="hidden" name="public_key" value="FLWPUBK_TEST-14153534bde22d8ecd8c2eb7b546392a-X" />
+               <input type="hidden" name="public_key" value="{{ flutterwave_public_key }}" />
                <input type="hidden" name="customer[email]" value="{{booking.email}}" />
                <input type="hidden" name="customer[name]" value="{{booking.full_name}}" />
                <input type="hidden" name="tx_ref" value="ID-{{booking.booking_id}}" />
@@ -154,7 +154,7 @@
     const paystack = new  PaystackPop();
 
     paystack.newTransaction({
-      key: "pk_test_059ea3ef174e61ce10d225430ae3a6dfe5840528",
+      key: "{{ paystack_public_key }}",
       email:  "{{booking.email}}",
       amount: {{booking.total}} * 100,
 

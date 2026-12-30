@@ -117,19 +117,11 @@ PAYMENT_STATUS = (
 import shortuuid
 from django.utils.text import slugify
 
-GEOAPIFY_API_KEY = 'b6c977ce7ff54985a263958fcb4ca782'
 
 def geocode_address(address):
-    from django.conf import settings
-    api_key = settings.GEOAPIFY_API_KEY
-    url = f'https://api.geoapify.com/v1/geocode/search?text={address}&apiKey={api_key}'
-    response = requests.get(url)
-    data = response.json()
-    
-    if len(data['features']) > 0:
-        coordinates = data['features'][0]['geometry']['coordinates']
-        return coordinates[1], coordinates[0]  # returns latitude, longitude
-    return None, None
+    """Geocode an address — delegates to the management command implementation."""
+    from hotel.management.commands.update_coordinates import geocode_address as _geocode
+    return _geocode(address)
 
 class Hotel(models.Model):
     # user = mob6c977ce7ff54985a263958fcb4ca782dels.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
@@ -141,7 +133,7 @@ class Hotel(models.Model):
     latitude = models.FloatField(null=True, blank=True)  # Auto-populated after geocoding
     longitude = models.FloatField(null=True, blank=True)
     mobile = models.CharField(max_length=20)
-    email = models.CharField(max_length=20)
+    email = models.CharField(max_length=100)
     status = models.CharField(choices=HOTEL_STATUS, max_length=10, default="Live", null=True, blank=True)
 
     tags = TaggableManager(blank=True)
@@ -152,26 +144,16 @@ class Hotel(models.Model):
     slug = models.SlugField(unique=True, blank=True, null=True)
     date = models.DateTimeField(auto_now_add=True)
 
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.name)
-        super().save(*args, **kwargs)
-
     def __str__(self):
         return self.name
 
-    # Single save method to handle slug generation and user validation
     def save(self, *args, **kwargs):
-        # Ensure the user is provided
         if not self.user:
             raise ValueError("User must be provided.")
-        
-        # Generate the slug if it is not already set
         if not self.slug:
             uuid_key = shortuuid.uuid()
             uniqueid = uuid_key[:4]
             self.slug = slugify(self.name) + "-" + str(uniqueid.lower())
-
         super(Hotel, self).save(*args, **kwargs)
 
     def thumbnail(self):

@@ -1,19 +1,23 @@
 from django.core.management.base import BaseCommand
+from django.conf import settings
 from hotel.models import Hotel
 import requests
 
 
-GEOAPIFY_API_KEY = 'b6c977ce7ff54985a263958fcb4ca782'
-
 def geocode_address(address):
-    url = f'https://api.geoapify.com/v1/geocode/search?text={address}&apiKey={GEOAPIFY_API_KEY}'
-    response = requests.get(url)
-    data = response.json()
-    
-    if len(data['features']) > 0:
-        coordinates = data['features'][0]['geometry']['coordinates']
-        return coordinates[1], coordinates[0]  # returns latitude, longitude
+    """Geocode an address using Geoapify. Reads API key from settings."""
+    api_key = settings.GEOAPIFY_API_KEY
+    url = f'https://api.geoapify.com/v1/geocode/search?text={address}&apiKey={api_key}'
+    try:
+        response = requests.get(url, timeout=10)
+        data = response.json()
+        if data.get('features'):
+            coordinates = data['features'][0]['geometry']['coordinates']
+            return coordinates[1], coordinates[0]  # latitude, longitude
+    except Exception:
+        pass
     return None, None
+
 
 def update_hotel_coordinates():
     hotels = Hotel.objects.filter(latitude__isnull=True, longitude__isnull=True)
@@ -23,12 +27,14 @@ def update_hotel_coordinates():
             hotel.latitude = lat
             hotel.longitude = lon
             hotel.save()
-            print(f"Updated {hotel.name} with coordinates: {lat}, {lon}")
+            print(f"Updated {hotel.name}: {lat}, {lon}")
         else:
-            print(f"Could not find coordinates for {hotel.name}")
+            print(f"Could not geocode: {hotel.name}")
+
 
 class Command(BaseCommand):
-    help = 'Updates hotels with missing latitude and longitude based on their address'
+    help = 'Updates hotels with missing latitude/longitude based on their address'
 
     def handle(self, *args, **kwargs):
         update_hotel_coordinates()
+        self.stdout.write(self.style.SUCCESS('Coordinates update complete.'))

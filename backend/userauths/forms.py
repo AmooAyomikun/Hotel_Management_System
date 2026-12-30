@@ -113,24 +113,15 @@ class HotelForm(forms.ModelForm):
             'address',
             'mobile',
             'email',
-            'status',
-            'tags',
-            'featured'
+            'featured',
         ]
         widgets = {
-            # Use CKEditor for the description field
-            'description': CKEditor5Widget(config_name='extends'),
-            # Use a select dropdown for status
-            'status': forms.Select(attrs={'class': 'form-control'}),
-            # Use TagWidget for tags to allow multiple tag selections
-            'tags': TagWidget(attrs={'class': 'form-control'}),
-            # Add CSS classes for better styling (optional)
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter hotel name'}),
             'image': forms.ClearableFileInput(attrs={'class': 'form-control-file'}),
-            'address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter address'}),
-            'mobile': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter mobile number'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Enter email address'}),
-            'featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Enter full address'}),
+            'mobile': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. 08012345678'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'hotel@example.com'}),
+            'featured': forms.CheckboxInput(),
         }
         labels = {
             'name': 'Hotel Name',

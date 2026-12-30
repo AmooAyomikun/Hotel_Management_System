@@ -313,8 +313,8 @@ def checkout(request, booking_id):
             return redirect("hotel:checkout", booking.booking_id)
     context = {
         "booking": booking,
-
-
+        "flutterwave_public_key": settings.FLUTTERWAVE_PUBLIC_KEY,
+        "paystack_public_key": settings.PAYSTACK_PUBLIC_KEY,
     }
     return render(request, "hotel/checkout.html", context)
 
@@ -474,16 +474,21 @@ def hotelier_add_hotel(request):
         form = HotelForm(request.POST, request.FILES)
         if form.is_valid():
             hotel = form.save(commit=False)
-            hotel.user = request.user  # Assign the logged-in user as the hotel owner
+            hotel.user = request.user
+            hotel.status = "In Review"
             hotel.save()
-            form.save_m2m()  
-            messages.success(request, 'Hotel added successfully!')
-            return redirect('hotel:index')
+            return redirect('hotel:hotel_submitted', hotel.slug)
         else:
             messages.error(request, 'Error adding hotel. Please check the form.')
     else:
         form = HotelForm()
     return render(request, 'hotel/hotelier_add_hotel.html', {'form': form})
+
+
+@login_required
+def hotel_submitted(request, slug):
+    hotel = get_object_or_404(Hotel, slug=slug, user=request.user)
+    return render(request, 'hotel/hotel_submitted.html', {'hotel': hotel})
 
 
 # from hotel.management.commands.update_coordinates import geocode_address

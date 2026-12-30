@@ -137,7 +137,7 @@ class User(AbstractUser):
     REQUIRED_FIELDS = ["username"]
 
     def __str__(self):
-        return self.username
+        return self.username or self.email or f"User #{self.pk}"
 
 # PROFILE MODEL
 class Profile(models.Model):
@@ -163,7 +163,7 @@ class Profile(models.Model):
         ordering = ['date']
 
     def __str__(self):
-        return self.full_name if self.full_name else self.user.username
+        return self.full_name or self.user.username or self.user.email or f"Profile #{self.pk}"
 
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):

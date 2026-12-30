@@ -1,0 +1,64 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="container margin-top-75 margin-bottom-75">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2" style="text-align:center;">
+
+            <div style="padding:50px 30px; background:#fff; border-radius:10px; box-shadow:0 2px 20px rgba(0,0,0,0.08);">
+
+                <!-- Icon -->
+                <div style="width:90px; height:90px; background:#f0fff4; border:3px solid #27ae60; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; margin-bottom:25px;">
+                    <i class="fa fa-check" style="font-size:38px; color:#27ae60;"></i>
+                </div>
+
+                <h2 style="margin-bottom:10px;">Hotel Submitted!</h2>
+                <p style="font-size:16px; color:#555; margin-bottom:30px;">
+                    Your hotel <strong>"{{ hotel.name }}"</strong> has been submitted successfully
+                    and is currently <span style="color:#f39c12; font-weight:600;">under review</span>.
+                </p>
+
+                <!-- What happens next -->
+                <div style="background:#f8f9fa; border-radius:8px; padding:25px; margin-bottom:30px; text-align:left;">
+                    <h4 style="margin-bottom:18px;"><i class="fa fa-info-circle" style="color:#8400ff;"></i> &nbsp;What happens next?</h4>
+                    <ul style="list-style:none; padding:0; margin:0;">
+                        <li style="padding:10px 0; border-bottom:1px solid #eee; display:flex; gap:12px; align-items:flex-start;">
+                            <span style="width:28px; height:28px; background:#8400ff; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0;">1</span>
+                            <span>Our team will review your hotel details to ensure accuracy and quality.</span>
+                        </li>
+                        <li style="padding:10px 0; border-bottom:1px solid #eee; display:flex; gap:12px; align-items:flex-start;">
+                            <span style="width:28px; height:28px; background:#8400ff; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0;">2</span>
+                            <span>Once approved, your hotel will be set to <strong>Live</strong> and appear on the homepage for guests to find and book.</span>
+                        </li>
+                        <li style="padding:10px 0; display:flex; gap:12px; align-items:flex-start;">
+                            <span style="width:28px; height:28px; background:#8400ff; color:#fff; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0;">3</span>
+                            <span>You can add room types, rooms, gallery images, and amenities via the <strong>Hotel Owners</strong> section after approval.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Hotel summary -->
+                <div style="background:#f8f4ff; border:1px solid #e8d5ff; border-radius:8px; padding:18px 22px; margin-bottom:30px; text-align:left;">
+                    <h5 style="margin-bottom:12px; color:#8400ff;"><i class="fa fa-hotel"></i> &nbsp;Submitted Hotel</h5>
+                    <p style="margin:0 0 5px 0;"><strong>Name:</strong> {{ hotel.name }}</p>
+                    <p style="margin:0 0 5px 0;"><strong>Address:</strong> {{ hotel.address }}</p>
+                    <p style="margin:0 0 5px 0;"><strong>Contact:</strong> {{ hotel.mobile }} · {{ hotel.email }}</p>
+                    <p style="margin:0;"><strong>Status:</strong> <span style="color:#f39c12; font-weight:600;">In Review</span></p>
+                </div>
+
+                <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                    <a href="{% url 'hotel:index' %}" class="button">
+                        <i class="fa fa-home"></i> Back to Home
+                    </a>
+                    <a href="{% url 'hotel:hotelier_add_hotel' %}" class="button border">
+                        <i class="fa fa-plus"></i> Add Another Hotel
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

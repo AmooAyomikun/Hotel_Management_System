@@ -2,59 +2,178 @@
 {% load static %}
 {% block content %}
 
+<div id="titlebar" class="gradient">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h2>List Your Hotel</h2>
+                <nav id="breadcrumbs">
+                    <ul>
+                        <li><a href="{% url 'hotel:index' %}">Home</a></li>
+                        <li>Add Hotel</li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
 
-  <div class="container mt-5">
-    <h2>Add a New Hotel</h2>
-    <form method="POST" enctype="multipart/form-data">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-      <div class="form-group">
-        {{ form.name.label_tag }}
-        {{ form.name }}
-        {{ form.name.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.description.label_tag }}
-        {{ form.description }}
-        {{ form.description.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.image.label_tag }}
-        {{ form.image }}
-        {{ form.image.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.address.label_tag }}
-        {{ form.address }}
-        {{ form.address.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.mobile.label_tag }}
-        {{ form.mobile }}
-        {{ form.mobile.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.email.label_tag }}
-        {{ form.email }}
-        {{ form.email.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.status.label_tag }}
-        {{ form.status }}
-        {{ form.status.errors }}
-      </div>
-      <div class="form-group">
-        {{ form.tags.label_tag }}
-        {{ form.tags }}
-        {{ form.tags.errors }}
-      </div>
-      <div class="form-group form-check">
-        {{ form.featured }}
-        {{ form.featured.label_tag }}
-        {{ form.featured.errors }}
-      </div>
-      <button type="submit" class="btn btn-primary">Add Hotel</button>
-    </form>
-  </div>
+<div class="container margin-top-50 margin-bottom-75">
+    <div class="row">
+        <div class="col-md-8 col-md-offset-2">
+
+            {% if form.errors %}
+            <div style="background:#ffeaea; border-left:4px solid #e74c3c; padding:14px 18px; border-radius:6px; margin-bottom:25px;">
+                <strong>Please fix the errors below:</strong>
+                <ul style="margin:8px 0 0 18px;">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div style="background:#fff; border-radius:8px; box-shadow:0 2px 15px rgba(0,0,0,0.07); overflow:hidden;">
+
+                <!-- Form header -->
+                <div style="background:#8400ff; padding:22px 30px;">
+                    <h4 style="color:#fff; margin:0;"><i class="fa fa-hotel"></i> &nbsp;Hotel Details</h4>
+                    <p style="color:rgba(255,255,255,0.75); margin:5px 0 0 0; font-size:13px;">
+                        Fill in your hotel information. Your listing will be reviewed before going live.
+                    </p>
+                </div>
+
+                <div style="padding:30px;">
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Hotel Name -->
+                        <div style="margin-bottom:20px;">
+                            <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                                Hotel Name <span style="color:#e74c3c;">*</span>
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<small style="color:#e74c3c; margin-top:4px; display:block;">{{ form.name.errors|join:", " }}</small>{% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div style="margin-bottom:20px;">
+                            <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                                Description
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}<small style="color:#e74c3c; margin-top:4px; display:block;">{{ form.description.errors|join:", " }}</small>{% endif %}
+                        </div>
+
+                        <!-- Hotel Image -->
+                        <div style="margin-bottom:20px;">
+                            <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                                Hotel Cover Image <span style="color:#e74c3c;">*</span>
+                            </label>
+                            {{ form.image }}
+                            {% if form.image.errors %}<small style="color:#e74c3c; margin-top:4px; display:block;">{{ form.image.errors|join:", " }}</small>{% endif %}
+                        </div>
+
+                        <!-- Address -->
+                        <div style="margin-bottom:20px;">
+                            <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                                Address <span style="color:#e74c3c;">*</span>
+                            </label>
+                            {{ form.address }}
+                            {% if form.address.errors %}<small style="color:#e74c3c; margin-top:4px; display:block;">{{ form.address.errors|join:", " }}</small>{% endif %}
+                        </div>
+
+                        <!-- Mobile + Email side by side -->
+                        <div class="row">
+                            <div class="col-md-6" style="margin-bottom:20px;">
+                                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                                    Phone Number <span style="color:#e74c3c;">*</span>
+                                </label>
+                                {{ form.mobile }}
+                                {% if form.mobile.errors %}<small style="color:#e74c3c; margin-top:4px; display:block;">{{ form.mobile.errors|join:", " }}</small>{% endif %}
+                            </div>
+                            <div class="col-md-6" style="margin-bottom:20px;">
+                                <label style="font-weight:600; font-size:14px; margin-bottom:6px; display:block;">
+                                    Email Address <span style="color:#e74c3c;">*</span>
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<small style="color:#e74c3c; margin-top:4px; display:block;">{{ form.email.errors|join:", " }}</small>{% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Feature toggle -->
+                        <div style="margin-bottom:28px; padding:16px 20px; background:#f8f4ff; border-radius:6px; border:1px solid #e8d5ff; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <p style="margin:0; font-weight:600; font-size:14px;">Feature on Homepage</p>
+                                <p style="margin:0; color:#888; font-size:13px;">Featured hotels appear in the main carousel on the homepage.</p>
+                            </div>
+                            <label class="toggle-switch" style="flex-shrink:0; margin-left:20px;">
+                                {{ form.featured }}
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" class="button" style="width:100%; padding:14px; font-size:15px; background:#8400ff; border-color:#8400ff;">
+                            <i class="fa fa-paper-plane"></i> &nbsp;Submit Hotel for Review
+                        </button>
+
+                        <p style="text-align:center; color:#999; font-size:12px; margin-top:12px;">
+                            Your hotel will be reviewed by our team before it goes live.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toggle switch CSS -->
+<style>
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 26px;
+    cursor: pointer;
+}
+.toggle-switch input[type="checkbox"] {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+.toggle-slider {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #ccc;
+    border-radius: 26px;
+    transition: 0.3s;
+}
+.toggle-slider:before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+.toggle-switch input:checked + .toggle-slider {
+    background: #8400ff;
+}
+.toggle-switch input:checked + .toggle-slider:before {
+    transform: translateX(24px);
+}
+</style>
+
+{{ form.media }}
 
 {% endblock content %}

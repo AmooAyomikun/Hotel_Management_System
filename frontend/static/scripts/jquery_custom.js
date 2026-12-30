@@ -505,7 +505,7 @@
             slidesToShow: 3,
             slidesToScroll: 1,
             dots: true,
-            arrows: false,
+            arrows: true,
             responsive: [{
                 breakpoint: 1720,
                 settings: {

@@ -10,7 +10,7 @@
     <title>Dashboard</title>
 
     <!-- Favicon -->
-    <link rel="shortcut icon" href="images/favicon.png">
+    <link rel="shortcut icon" href="{% static 'images/favicon.png' %}">
     <!-- Style CSS -->
     <link rel="stylesheet" href="{% static 'css/stylesheet.css' %}">
     <link rel="stylesheet" href="{% static 'css/mmenu.css' %}">
@@ -117,14 +117,13 @@
 
         <script>
             {% for message in messages %}
-    
                 Swal.fire({
-                    icon: '{{message.tags}}',
-                    title: '{{message}}',
-                    text: '{{message.tags}}',
-                    timer: 1500
+                    icon: "{{ message.tags }}",
+                    title: "{{ message }}",
+                    timer: 3000,
+                    showConfirmButton: false,
+                    toast: false,
                 })
-            
             {% endfor %}
         </script>
 
