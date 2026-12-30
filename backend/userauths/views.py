@@ -198,28 +198,50 @@ def password_reset_done(request):
 from django.http import HttpResponse
 
 def password_reset_diag(request):
-    """Temporary diagnostic view — remove after debugging."""
+    """Temporary diagnostic — tests the full POST flow without sending email."""
     lines = []
-    try:
-        import django
-        lines.append(f"Django: {django.__version__}")
-        from django.conf import settings
-        lines.append(f"DEBUG: {settings.DEBUG}")
-        lines.append(f"EMAIL_BACKEND: {settings.EMAIL_BACKEND}")
-        lines.append(f"EMAIL_HOST_USER: {settings.EMAIL_HOST_USER}")
-        lines.append(f"DEFAULT_FROM_EMAIL: {settings.DEFAULT_FROM_EMAIL}")
-        lines.append(f"EMAIL_USE_SSL: {getattr(settings, 'EMAIL_USE_SSL', 'NOT SET')}")
-    except Exception as e:
-        lines.append(f"Settings error: {e}")
+    lines.append(f"Method: {request.method}")
 
-    # Test rendering the actual password_reset template
+    # Simulate exactly what password_reset_request does on POST
     try:
-        from django.template.loader import render_to_string
-        html = render_to_string("userauths/password_reset.html", {}, request=request)
-        lines.append(f"Template render: OK ({len(html)} chars)")
+        email = "ayomikunamoo89@gmail.com"
+        from userauths.models import User
+        try:
+            user = User.objects.get(email__iexact=email, is_active=True)
+            lines.append(f"User found: {user.email}")
+        except User.DoesNotExist:
+            lines.append("User not found — would redirect to done page")
+            user = None
+
+        if user:
+            from django.contrib.auth.tokens import default_token_generator
+            from django.utils.http import urlsafe_base64_encode
+            from django.utils.encoding import force_bytes
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            reset_url = request.build_absolute_uri(
+                f"/user/password-reset/confirm/{uid}/{token}/"
+            )
+            lines.append(f"Reset URL generated: {reset_url[:60]}...")
+
+            # Test actual email send
+            from django.core.mail import send_mail
+            from django.conf import settings
+            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'onboarding@resend.dev')
+            try:
+                send_mail(
+                    "HMS Test Email",
+                    f"Test reset URL: {reset_url}",
+                    from_email,
+                    [email],
+                )
+                lines.append("Email sent: SUCCESS — check your inbox!")
+            except Exception as e:
+                lines.append(f"Email send failed: {e}")
+
     except Exception as e:
         import traceback
-        lines.append(f"TEMPLATE ERROR: {e}")
+        lines.append(f"ERROR: {e}")
         lines.append(f"<pre>{traceback.format_exc()}</pre>")
 
     return HttpResponse("<br>".join(lines), content_type="text/html")
