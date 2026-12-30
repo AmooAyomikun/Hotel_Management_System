@@ -22,7 +22,7 @@ packaging==24.1
 pillow==10.4.0
 psycopg[binary]==3.2.3
 python-dotenv==1.0.1
-requests==2.32.3
+requests>=2.33.0
 shortuuid==1.0.13
 sqlparse==0.5.1
 stripe==10.11.0
