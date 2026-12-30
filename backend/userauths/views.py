@@ -193,3 +193,50 @@ def password_reset_done(request):
         "debug": settings.DEBUG,
         "debug_url": None,
     })
+
+
+from django.http import HttpResponse
+
+def password_reset_diag(request):
+    """Temporary diagnostic view — remove after debugging."""
+    lines = []
+    try:
+        import django
+        lines.append(f"Django: {django.__version__}")
+    except Exception as e:
+        lines.append(f"Django import error: {e}")
+
+    try:
+        from django.conf import settings
+        lines.append(f"DEBUG: {settings.DEBUG}")
+        lines.append(f"EMAIL_BACKEND: {settings.EMAIL_BACKEND}")
+        lines.append(f"EMAIL_HOST: {settings.EMAIL_HOST}")
+        lines.append(f"EMAIL_HOST_USER: {settings.EMAIL_HOST_USER}")
+        lines.append(f"DEFAULT_FROM_EMAIL: {settings.DEFAULT_FROM_EMAIL}")
+        lines.append(f"EMAIL_USE_SSL: {getattr(settings, 'EMAIL_USE_SSL', 'NOT SET')}")
+        lines.append(f"EMAIL_USE_TLS: {settings.EMAIL_USE_TLS}")
+    except Exception as e:
+        lines.append(f"Settings error: {e}")
+
+    try:
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.http import urlsafe_base64_encode
+        from django.utils.encoding import force_bytes
+        lines.append("Token imports: OK")
+    except Exception as e:
+        lines.append(f"Token import error: {e}")
+
+    try:
+        from userauths.models import User
+        count = User.objects.count()
+        lines.append(f"User model: OK ({count} users)")
+    except Exception as e:
+        lines.append(f"User model error: {e}")
+
+    try:
+        from django.core.mail import send_mail
+        lines.append("send_mail import: OK")
+    except Exception as e:
+        lines.append(f"send_mail import error: {e}")
+
+    return HttpResponse("<br>".join(lines), content_type="text/html")
