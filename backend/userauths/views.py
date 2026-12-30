@@ -133,7 +133,6 @@ def password_reset_request(request):
             try:
                 user = User.objects.get(email__iexact=email, is_active=True)
             except User.DoesNotExist:
-                # User not found — show done page silently (never reveal if email exists)
                 return render(request, "userauths/password_reset_done.html", {
                     "debug": settings.DEBUG,
                     "debug_url": None,
@@ -145,44 +144,46 @@ def password_reset_request(request):
                 f"/user/password-reset/confirm/{uid}/{token}/"
             )
 
-            email_configured = bool(getattr(settings, 'EMAIL_HOST_USER', ''))
+            resend_api_key = getattr(settings, 'RESEND_API_KEY', '')
             debug_url = None
 
-            if settings.DEBUG and not email_configured:
-                debug_url = reset_url
-            else:
-                from django.core.mail import send_mail
-                from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'onboarding@resend.dev')
-                subject = "Reset your HMS password"
-                message = (
-                    f"Hello {user.username or user.email},\n\n"
-                    f"Click the link below to reset your password:\n\n"
-                    f"{reset_url}\n\n"
-                    f"This link expires in 24 hours.\n\n"
-                    f"If you did not request a reset, ignore this email.\n\n"
-                    f"— The HMS Team"
-                )
+            if resend_api_key:
+                # Use Resend HTTP API — works on all hosting platforms including Render free tier
                 try:
-                    send_mail(subject, message, from_email, [email])
+                    import resend
+                    resend.api_key = resend_api_key
+                    resend.Emails.send({
+                        "from": "HMS <onboarding@resend.dev>",
+                        "to": [email],
+                        "subject": "Reset your HMS password",
+                        "text": (
+                            f"Hello {user.username or user.email},\n\n"
+                            f"Click the link below to reset your password:\n\n"
+                            f"{reset_url}\n\n"
+                            f"This link expires in 24 hours.\n\n"
+                            f"If you did not request a reset, ignore this email.\n\n"
+                            f"— The HMS Team"
+                        ),
+                    })
                 except Exception as exc:
                     import logging
-                    logging.getLogger(__name__).error(f"Email send failed: {exc}", exc_info=True)
+                    logging.getLogger(__name__).error(f"Resend API error: {exc}", exc_info=True)
                     if settings.DEBUG:
                         debug_url = reset_url
-
-            return render(request, "userauths/password_reset_done.html", {
-                "debug": settings.DEBUG,
-                "debug_url": debug_url,
-            })
+            else:
+                # No API key — show link on screen in DEBUG
+                if settings.DEBUG:
+                    debug_url = reset_url
 
         except Exception as exc:
             import logging
-            logging.getLogger(__name__).error(f"Password reset crash: {exc}", exc_info=True)
-            # Last resort — render done page without crashing
-            return render(request, "userauths/password_reset_done.html", {
-                "debug": settings.DEBUG,
-                "debug_url": None,
-            })
+            logging.getLogger(__name__).error(f"Password reset error: {exc}", exc_info=True)
+            debug_url = reset_url if settings.DEBUG else None
+
+        return render(request, "userauths/password_reset_done.html", {
+            "debug": settings.DEBUG,
+            "debug_url": debug_url,
+        })
 
     return render(request, "userauths/password_reset.html")
 
@@ -198,47 +199,25 @@ def password_reset_done(request):
 from django.http import HttpResponse
 
 def password_reset_diag(request):
-    """Temporary diagnostic — tests the full POST flow without sending email."""
+    """Temporary diagnostic — tests Resend HTTP API."""
     lines = []
-    lines.append(f"Method: {request.method}")
-
-    # Simulate exactly what password_reset_request does on POST
     try:
-        email = "ayomikunamoo89@gmail.com"
-        from userauths.models import User
-        try:
-            user = User.objects.get(email__iexact=email, is_active=True)
-            lines.append(f"User found: {user.email}")
-        except User.DoesNotExist:
-            lines.append("User not found — would redirect to done page")
-            user = None
+        from django.conf import settings
+        resend_key = getattr(settings, 'RESEND_API_KEY', '')
+        lines.append(f"RESEND_API_KEY set: {bool(resend_key)}")
 
-        if user:
-            from django.contrib.auth.tokens import default_token_generator
-            from django.utils.http import urlsafe_base64_encode
-            from django.utils.encoding import force_bytes
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = default_token_generator.make_token(user)
-            reset_url = request.build_absolute_uri(
-                f"/user/password-reset/confirm/{uid}/{token}/"
-            )
-            lines.append(f"Reset URL generated: {reset_url[:60]}...")
-
-            # Test actual email send
-            from django.core.mail import send_mail
-            from django.conf import settings
-            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'onboarding@resend.dev')
-            try:
-                send_mail(
-                    "HMS Test Email",
-                    f"Test reset URL: {reset_url}",
-                    from_email,
-                    [email],
-                )
-                lines.append("Email sent: SUCCESS — check your inbox!")
-            except Exception as e:
-                lines.append(f"Email send failed: {e}")
-
+        if resend_key:
+            import resend
+            resend.api_key = resend_key
+            result = resend.Emails.send({
+                "from": "HMS <onboarding@resend.dev>",
+                "to": ["ayomikunamoo89@gmail.com"],
+                "subject": "HMS Test Email",
+                "text": "This is a test email from HMS on Render.",
+            })
+            lines.append(f"Email sent via Resend API: {result}")
+        else:
+            lines.append("RESEND_API_KEY not set")
     except Exception as e:
         import traceback
         lines.append(f"ERROR: {e}")
