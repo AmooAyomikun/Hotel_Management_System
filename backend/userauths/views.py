@@ -127,60 +127,69 @@ from django.conf import settings
 
 
 def password_reset_request(request):
-    """
-    Custom password reset request view.
-    In DEBUG mode: stores the reset link in the session so it can be
-    displayed on the next page (no need to dig through the terminal).
-    In production: sends the email normally via Django's built-in mailer.
-    """
     if request.method == "POST":
-        email = request.POST.get("email", "").strip()
         try:
-            user = User.objects.get(email=email, is_active=True)
-        except User.DoesNotExist:
-            # Always redirect to done — never reveal whether email exists
-            return redirect("userauths:password_reset_done")
-
-        # Generate the reset link
-        uid   = urlsafe_base64_encode(force_bytes(user.pk))
-        token = default_token_generator.make_token(user)
-        reset_url = request.build_absolute_uri(
-            f"/user/password-reset/confirm/{uid}/{token}/"
-        )
-
-        if settings.DEBUG and not settings.EMAIL_HOST_USER:
-            # No email credentials configured — store link in session for display
-            request.session["debug_reset_url"] = reset_url
-        else:
-            # Send the actual email (works in both dev and production
-            # as long as EMAIL_HOST_USER is set in .env)
-            from django.core.mail import send_mail
-            subject = "Reset your HMS password"
-            message = (
-                f"Hello {user.username or user.email},\n\n"
-                f"Click the link below to reset your password:\n\n"
-                f"{reset_url}\n\n"
-                f"This link expires in 24 hours.\n\n"
-                f"If you did not request a reset, ignore this email.\n\n"
-                f"— The HMS Team"
-            )
+            email = request.POST.get("email", "").strip().lower()
             try:
-                send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [email])
-            except Exception:
-                # Email failed — fall back to showing link on screen in DEBUG
-                if settings.DEBUG:
-                    request.session["debug_reset_url"] = reset_url
+                user = User.objects.get(email__iexact=email, is_active=True)
+            except User.DoesNotExist:
+                # User not found — show done page silently (never reveal if email exists)
+                return render(request, "userauths/password_reset_done.html", {
+                    "debug": settings.DEBUG,
+                    "debug_url": None,
+                })
 
-        return redirect("userauths:password_reset_done")
+            uid   = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            reset_url = request.build_absolute_uri(
+                f"/user/password-reset/confirm/{uid}/{token}/"
+            )
+
+            email_configured = bool(getattr(settings, 'EMAIL_HOST_USER', ''))
+            debug_url = None
+
+            if settings.DEBUG and not email_configured:
+                debug_url = reset_url
+            else:
+                from django.core.mail import send_mail
+                from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'onboarding@resend.dev')
+                subject = "Reset your HMS password"
+                message = (
+                    f"Hello {user.username or user.email},\n\n"
+                    f"Click the link below to reset your password:\n\n"
+                    f"{reset_url}\n\n"
+                    f"This link expires in 24 hours.\n\n"
+                    f"If you did not request a reset, ignore this email.\n\n"
+                    f"— The HMS Team"
+                )
+                try:
+                    send_mail(subject, message, from_email, [email])
+                except Exception as exc:
+                    import logging
+                    logging.getLogger(__name__).error(f"Email send failed: {exc}", exc_info=True)
+                    if settings.DEBUG:
+                        debug_url = reset_url
+
+            return render(request, "userauths/password_reset_done.html", {
+                "debug": settings.DEBUG,
+                "debug_url": debug_url,
+            })
+
+        except Exception as exc:
+            import logging
+            logging.getLogger(__name__).error(f"Password reset crash: {exc}", exc_info=True)
+            # Last resort — render done page without crashing
+            return render(request, "userauths/password_reset_done.html", {
+                "debug": settings.DEBUG,
+                "debug_url": None,
+            })
 
     return render(request, "userauths/password_reset.html")
 
 
 def password_reset_done(request):
-    debug_url = None
-    if settings.DEBUG:
-        debug_url = request.session.pop("debug_reset_url", None)
+    # This view is kept for the Django built-in confirm/complete redirects
     return render(request, "userauths/password_reset_done.html", {
         "debug": settings.DEBUG,
-        "debug_url": debug_url,
+        "debug_url": None,
     })
