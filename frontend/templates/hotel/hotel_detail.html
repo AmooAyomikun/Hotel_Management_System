@@ -390,25 +390,48 @@
                     {% endfor %}
 
                     <div class="utf_box_widget opening-hours margin-top-35">
-                        <h3><i class="sl sl-icon-envelope-open"></i> Sidebar Form</h3>
+                        <h3><i class="sl sl-icon-envelope-open"></i> Contact Hotel</h3>
                         <form id="contactform">
+                            {% csrf_token %}
                             <div class="row">
                                 <div class="col-md-12">
-                                    <input name="name" type="text" placeholder="Name" required="">
+                                    <input name="name" type="text" placeholder="Your Name" required="">
                                 </div>
                                 <div class="col-md-12">
-                                    <input name="email" type="email" placeholder="Email" required="">
+                                    <input name="email" type="email" placeholder="Your Email" required="">
                                 </div>
                                 <div class="col-md-12">
-                                    <input name="phone" type="text" placeholder="Phone" required="">
+                                    <input name="phone" type="text" placeholder="Your Phone">
                                 </div>
                                 <div class="col-md-12">
-                                    <textarea name="comments" cols="40" rows="2" id="comments" placeholder="Your Message" required=""></textarea>
+                                    <textarea name="comments" cols="40" rows="3" placeholder="Your Message" required=""></textarea>
                                 </div>
                             </div>
-                            <input type="submit" class="submit button" id="submit" value="Contact Agent">
+                            <input type="submit" class="submit button fullwidth_block" id="contact-submit" value="Send Message">
                         </form>
                     </div>
+
+                    <script>
+                    $(document).on('submit', '#contactform', function(e) {
+                        e.preventDefault();
+                        var btn = $('#contact-submit');
+                        btn.val('Sending...').prop('disabled', true);
+                        $.ajax({
+                            url: "{% url 'hotel:contact_hotel' hotel.slug %}",
+                            method: 'POST',
+                            data: $(this).serialize(),
+                            success: function(res) {
+                                Swal.fire({ icon: res.status === 'success' ? 'success' : 'error', title: res.message, timer: 3000, showConfirmButton: false });
+                                if (res.status === 'success') { $('#contactform')[0].reset(); }
+                                btn.val('Send Message').prop('disabled', false);
+                            },
+                            error: function() {
+                                Swal.fire({ icon: 'error', title: 'Something went wrong. Please try again.' });
+                                btn.val('Send Message').prop('disabled', false);
+                            }
+                        });
+                    });
+                    </script>
                     <div class="utf_box_widget opening-hours margin-top-35">
                         <h3><i class="sl sl-icon-picture"></i> Hotel Gallery</h3>
                         <div class="row">

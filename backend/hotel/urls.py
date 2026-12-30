@@ -33,4 +33,5 @@ urlpatterns = [
     path('owner/hotel/<slug:slug>/bookings/', views.owner_hotel_bookings, name='owner_hotel_bookings'),
     path('owner/hotel/<slug:slug>/gallery/', views.owner_gallery, name='owner_gallery'),
     path('owner/hotel/<slug:slug>/gallery/delete/<int:img_id>/', views.owner_delete_gallery_image, name='owner_delete_gallery_image'),
+    path('contact-hotel/<slug:slug>/', views.contact_hotel, name='contact_hotel'),
 ]

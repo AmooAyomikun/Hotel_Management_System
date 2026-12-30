@@ -1125,3 +1125,43 @@ def owner_delete_gallery_image(request, slug, img_id, **kwargs):
         img.delete()
         messages.success(request, 'Image deleted.')
     return redirect('hotel:owner_gallery', slug=hotel.slug)
+
+
+@csrf_exempt
+def contact_hotel(request, slug):
+    """Handle the hotel detail page contact form — sends email to hotel."""
+    if request.method != 'POST':
+        return JsonResponse({'status': 'error', 'message': 'Invalid request.'})
+
+    hotel = get_object_or_404(Hotel, slug=slug, status='Live')
+    name     = request.POST.get('name', '').strip()
+    email    = request.POST.get('email', '').strip()
+    phone    = request.POST.get('phone', '').strip()
+    message  = request.POST.get('comments', '').strip()
+
+    if not all([name, email, message]):
+        return JsonResponse({'status': 'error', 'message': 'Name, email and message are required.'})
+
+    resend_api_key = getattr(settings, 'RESEND_API_KEY', '')
+    if resend_api_key:
+        try:
+            import resend
+            resend.api_key = resend_api_key
+            resend.Emails.send({
+                "from": "HMS Contact <onboarding@resend.dev>",
+                "to": [hotel.email],
+                "subject": f"New enquiry for {hotel.name} from {name}",
+                "text": (
+                    f"Name: {name}\n"
+                    f"Email: {email}\n"
+                    f"Phone: {phone or 'Not provided'}\n\n"
+                    f"Message:\n{message}\n\n"
+                    f"-- Sent via Hotel Geosmart"
+                ),
+            })
+            return JsonResponse({'status': 'success', 'message': 'Your message has been sent!'})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': 'Failed to send message. Please try again.'})
+    else:
+        # In development without Resend, just acknowledge
+        return JsonResponse({'status': 'success', 'message': 'Message received! (Email delivery requires Resend API key.)'})
