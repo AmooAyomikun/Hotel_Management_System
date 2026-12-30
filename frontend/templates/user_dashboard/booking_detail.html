@@ -72,7 +72,7 @@
                               <div class="utf_inner_booking_listing_list">
                                 <h5>Children:</h5>
                                 <ul class="utf_booking_listing_list">
-                                  <li class="highlighted">{{ booking.num_children }} Adults</li>
+                                  <li class="highlighted">{{ booking.num_children }} Children</li>
                                 </ul>
                               </div>
                               <hr>
@@ -96,9 +96,9 @@
                               </div>
                               <hr>
                               <div class="utf_inner_booking_listing_list">
-                                <h5>Price:</h5>
+                                <h5>Total Price:</h5>
                                 <ul class="utf_booking_listing_list">
-                                  <li class="highlighted">${{booking.total|floatformat:2}}</li>
+                                  <li class="highlighted">₦{{booking.total|floatformat:2}}</li>
                                 </ul>
                               </div>
                               <hr>
@@ -111,8 +111,20 @@
                             </div>
                           </div>
                         </div>
-                        <div class="buttons-to-right "> <a href="#" class="button gray reject"><i class="fas fa-receipt "></i> View Invoice</a> </div>
-                        <div class="buttons-to-right margin-top-10"> <a href="#" class="button gray reject"><i class="fas fa-ban"></i> Cancel Booking</a> </div>
+                        <div class="buttons-to-right "> <a href="{% url 'user_dashboard:invoice' booking.booking_id %}" class="button gray"><i class="fas fa-receipt"></i> View Invoice</a> </div>
+                        {% if booking.payment_status == "paid" %}
+                        <div class="buttons-to-right margin-top-10">
+                            <a href="#" class="button gray reject" id="cancel-booking-btn" data-booking="{{ booking.booking_id }}">
+                                <i class="fas fa-ban"></i> Cancel Booking
+                            </a>
+                        </div>
+                        {% elif booking.payment_status == "cancelled" %}
+                        <div class="buttons-to-right margin-top-10">
+                            <span class="button gray" style="opacity:0.6; cursor:not-allowed; background:#e74c3c; border-color:#e74c3c; color:#fff;">
+                                <i class="fas fa-times-circle"></i> Booking Cancelled
+                            </span>
+                        </div>
+                        {% endif %}
                       </li>
                       
                     </ul>
@@ -141,7 +153,7 @@
                                 <div class="utf_inner_booking_listing_list">
                                   <h5>Room Price:</h5>
                                   <ul class="utf_booking_listing_list">
-                                    <li class="highlighted">${{r.room_type.price|floatformat:2}}</li>
+                                    <li class="highlighted">₦{{r.room_type.price|floatformat:2}}</li>
                                   </ul>
                                 </div>
                               </div>
@@ -156,4 +168,42 @@
               </div>
         </div>
     </div>
+</div>
+
+<script>
+// Wait until jQuery is definitely available
+function waitForJQuery(callback) {
+    if (typeof jQuery !== 'undefined') {
+        callback(jQuery);
+    } else {
+        setTimeout(function() { waitForJQuery(callback); }, 50);
+    }
+}
+
+waitForJQuery(function($) {
+    $(document).on('click', '#cancel-booking-btn', function(e) {
+        e.preventDefault();
+        var bookingId = $(this).data('booking');
+        var cancelUrl = '/dashboard/cancel_booking/' + bookingId + '/';
+
+        Swal.fire({
+            title: 'Cancel this booking?',
+            html: 'Booking ID: <strong>' + bookingId + '</strong><br><br>' +
+                  'This will cancel your booking and restore room availability. ' +
+                  'This action <strong>cannot be undone</strong>.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e74c3c',
+            cancelButtonColor: '#8400ff',
+            confirmButtonText: 'Yes, cancel it',
+            cancelButtonText: 'No, keep it',
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                window.location.href = cancelUrl;
+            }
+        });
+    });
+});
+</script>
+
 {% endblock content %}

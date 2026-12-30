@@ -18,21 +18,16 @@
                             <li>
                                 <div class="utf_list_box_listing_item">
                                     <div class="utf_list_box_listing_item-img">
-                                        <a href=""><img src="{{b.hotel.image.url}}" style="height: 180px" alt=""></a>
+                                        <a href="{% url 'hotel:hotel_detail' b.hotel.slug %}"><img src="{{b.hotel.image.url}}" style="height: 180px" alt="{{ b.hotel.name }}"></a>
                                     </div>
                                     <div class="utf_list_box_listing_item_content">
                                         <div class="inner">
-                                            <h3>{{b.hotel.name}}</h3>
+                                            <h3><a href="{% url 'hotel:hotel_detail' b.hotel.slug %}">{{b.hotel.name}}</a></h3>
                                             <span><i class="fa fa-map-marker"></i> {{b.hotel.address}}</span>
                                             <span><i class="fa fa-envelope"></i> {{b.hotel.email}}</span>
                                             <span><i class="fa fa-phone"></i> {{b.hotel.mobile}}</span>
-                                            <div class="utf_star_rating_section">
-                                                <div class="utf_counter_star_rating">(4.5)</div>
-                                                <span class="star"></span>
-                                                <span class="star"></span>
-                                                <span class="star"></span>
-                                                <span class="star half"></span>
-                                                <span class="star empty"></span>
+                                            <div class="utf_star_rating_section" data-rating="{{ b.hotel.average_rating|default:'0' }}">
+                                                <div class="utf_counter_star_rating">({{ b.hotel.average_rating|default:"0" }}/5.0) · {{ b.hotel.rating_count }} review(s)</div>
                                             </div>
                                         </div>
                                     </div>
@@ -41,7 +36,10 @@
                             </li>
                         {% empty %}
                         <li>
-                            <h6>No Bookmarks Yet</h6>
+                            <div style="text-align:center; padding:30px; color:#999;">
+                                <i class="fa fa-heart" style="font-size:36px; margin-bottom:10px; display:block;"></i>
+                                <h6>No bookmarks yet. <a href="{% url 'hotel:index' %}">Browse hotels</a> to save your favourites.</h6>
+                            </div>
                         </li>
                         {% endfor %}
                     </ul>

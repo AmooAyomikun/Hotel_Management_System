@@ -1,48 +1,176 @@
-
 {% extends 'partials/dashboard_base.html' %}
 {% load static %}
 {% block content %}
 
-    <!-- Dashboard -->
-    <div id="dashboard">
-        <a href="#" class="utf_dashboard_nav_responsive"><i class="fa fa-reorder"></i> Dashboard Sidebar Menu</a>
-        {% include 'partials/dashboard_sidebar.html' %}
-        <div class="utf_dashboard_content ">
-            
-            <div class="row">
-                <div class="col-lg-12 col-md-12">
-                    <div class ="utf_dashboard_list_box with-icons margin-top-20 noti-div-main">
-                        <div class="sort-by my_sort_by">
-                            <div class="utf_sort_by_select_item">
-                              <select id="noti-status" data-placeholder="All Listing" class="utf_chosen_select_single">
-                                <option value="all">All Notifications</option>
-                                <option value="read">Read Notifications</option>
-                                <option value="unread">Unread Notifications</option>
-                                
-                              </select>
-                            </div>
+<div id="dashboard">
+    <a href="#" class="utf_dashboard_nav_responsive"><i class="fa fa-reorder"></i> Dashboard Sidebar Menu</a>
+    {% include 'partials/dashboard_sidebar.html' %}
+    <div class="utf_dashboard_content">
+        <div class="row">
+            <div class="col-lg-12 col-md-12">
+                <div class="utf_dashboard_list_box with-icons margin-top-20">
+
+                    <!-- Header + filter -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                        <h4 style="margin:0;">
+                            Notifications
+                            <span style="font-size:13px; font-weight:400; color:#888; margin-left:8px;">
+                                ({{ notifications.count }} total)
+                            </span>
+                        </h4>
+                        <div style="display:flex; gap:8px;">
+                            <button class="filter-btn" data-filter="all" style="padding:7px 16px; border-radius:4px; border:1px solid #8400ff; background:#8400ff; color:#fff; cursor:pointer; font-size:13px;">All</button>
+                            <button class="filter-btn" data-filter="unread" style="padding:7px 16px; border-radius:4px; border:1px solid #ddd; background:#fff; color:#555; cursor:pointer; font-size:13px;">Unread</button>
+                            <button class="filter-btn" data-filter="read" style="padding:7px 16px; border-radius:4px; border:1px solid #ddd; background:#fff; color:#555; cursor:pointer; font-size:13px;">Read</button>
                         </div>
-                        <h4 class="noti-text">Notifications</h4>
-                        
-                        <ul class="">
-                            
-                            {% for n in notifications %}
-                                <li class="noti-div-{{n.id}}">
-                                    {% if n.type == "Booking Confirmed" %}
-                                        Your booking (#{{n.booking.booking_id}}) has been placed successfully. <a href="{% url 'user_dashboard:notification_mark_as_seen' n.id%}" id=""  class="close-list-item"><i class="fa fa-close"></i></a>
-                                    {% else %}
-                                        Your booking (#{{n.booking.booking_id}}) has been cancelled. <a href="{% url 'user_dashboard:notification_mark_as_seen' n.id%}" id=""  class="close-list-item"><i class="fa fa-close"></i></a>
-                                    {% endif %}
-                                </li>
-                                {% empty %}
-                                        <li>
-                                            <h6>No Notifications Yet</h6>
-                                        </li>
-                            {% endfor %}
-                        </ul>
                     </div>
+
+                    <p style="font-size:12px; color:#aaa; margin-bottom:15px; margin-top:-5px;">
+                        <i class="fa fa-info-circle"></i> Click an unread notification to mark it as read.
+                    </p>
+
+                    <ul id="noti-list" style="list-style:none; padding:0; margin:0;">
+                        {% for n in notifications %}
+                        <li class="noti-item"
+                            data-id="{{ n.id }}"
+                            data-seen="{{ n.seen|yesno:'true,false' }}"
+                            data-url="{% url 'user_dashboard:notification_mark_as_seen' n.id %}"
+                            style="padding:16px 20px; border-bottom:1px solid #f0f0f0; display:flex; align-items:flex-start; gap:14px; cursor:{% if not n.seen %}pointer{% else %}default{% endif %};
+                                   {% if not n.seen %}background:#fdf8ff; border-left:3px solid #8400ff;{% else %}background:#fff; border-left:3px solid transparent; opacity:0.75;{% endif %}
+                                   transition: all 0.3s ease;">
+
+                            <!-- Type icon -->
+                            <div style="width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+                                        background:{% if n.type == 'Booking Confirmed' %}#27ae60{% else %}#e74c3c{% endif %};">
+                                <i class="fa {% if n.type == 'Booking Confirmed' %}fa-check{% else %}fa-times{% endif %}" style="color:#fff; font-size:15px;"></i>
+                            </div>
+
+                            <!-- Content -->
+                            <div style="flex:1;">
+                                <p style="margin:0 0 5px 0; font-size:14px; font-weight:{% if not n.seen %}600{% else %}400{% endif %}; color:#333;">
+                                    {% if n.type == "Booking Confirmed" %}
+                                        Your booking
+                                        <a href="{% url 'user_dashboard:booking_detail' n.booking.booking_id %}"
+                                           style="color:#8400ff;" onclick="event.stopPropagation();">
+                                            #{{ n.booking.booking_id }}
+                                        </a>
+                                        has been confirmed successfully.
+                                    {% else %}
+                                        Your booking
+                                        <a href="{% url 'user_dashboard:booking_detail' n.booking.booking_id %}"
+                                           style="color:#e74c3c;" onclick="event.stopPropagation();">
+                                            #{{ n.booking.booking_id }}
+                                        </a>
+                                        has been cancelled.
+                                    {% endif %}
+                                </p>
+                                <span style="font-size:12px; color:#aaa;">
+                                    <i class="fa fa-clock-o"></i> {{ n.date|timesince }} ago &nbsp;·&nbsp;
+                                    {% if not n.seen %}
+                                        <span class="noti-badge" style="color:#8400ff; font-weight:600;">● New</span>
+                                    {% else %}
+                                        <span class="noti-badge" style="color:#27ae60;">✓ Read</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </li>
+                        {% empty %}
+                        <li style="padding:40px; text-align:center; color:#999;">
+                            <i class="fa fa-bell" style="font-size:40px; margin-bottom:12px; display:block;"></i>
+                            No notifications yet.
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div id="filter-empty" style="display:none; padding:30px; text-align:center; color:#999;">
+                        <i class="fa fa-filter" style="font-size:32px; margin-bottom:10px; display:block;"></i>
+                        No notifications match this filter.
+                    </div>
+
                 </div>
             </div>
         </div>
     </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // ── Mark as read on click ─────────────────────────────────────────────
+    document.querySelectorAll('.noti-item').forEach(function(item) {
+        item.addEventListener('click', function() {
+            var seen = item.dataset.seen === 'true';
+            if (seen) return; // already read, do nothing
+
+            var url  = item.dataset.url;
+            var id   = item.dataset.id;
+
+            // Optimistic UI update immediately
+            item.dataset.seen          = 'true';
+            item.style.background      = '#fff';
+            item.style.borderLeft      = '3px solid transparent';
+            item.style.opacity         = '0.75';
+            item.style.cursor          = 'default';
+            var p = item.querySelector('p');
+            if (p) p.style.fontWeight  = '400';
+            var badge = item.querySelector('.noti-badge');
+            if (badge) {
+                badge.style.color      = '#27ae60';
+                badge.textContent      = '✓ Read';
+            }
+
+            // Update the bell badge count in header
+            var bellBadge = document.querySelector('.dashboard_header_button_item .fas.fa-bell + .badge,  .has-noti');
+            var roomCount = document.querySelector('.noti-count');
+
+            // Fire the server request silently
+            fetch(url, { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        });
+    });
+
+    // ── Filter ───────────────────────────────────────────────────────────
+    var buttons  = document.querySelectorAll('.filter-btn');
+    var items    = document.querySelectorAll('.noti-item');
+    var filterEl = document.getElementById('filter-empty');
+
+    function applyFilter(filter) {
+        // Reset button styles
+        buttons.forEach(function(btn) {
+            btn.style.background  = '#fff';
+            btn.style.color       = '#555';
+            btn.style.borderColor = '#ddd';
+        });
+        // Active button
+        var active = document.querySelector('.filter-btn[data-filter="' + filter + '"]');
+        if (active) {
+            active.style.background  = '#8400ff';
+            active.style.color       = '#fff';
+            active.style.borderColor = '#8400ff';
+        }
+
+        var visible = 0;
+        items.forEach(function(item) {
+            var seen = item.dataset.seen === 'true';
+            var show = (filter === 'all') ||
+                       (filter === 'unread' && !seen) ||
+                       (filter === 'read'   &&  seen);
+            item.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+
+        if (filterEl) {
+            filterEl.style.display = (visible === 0 && items.length > 0) ? '' : 'none';
+        }
+    }
+
+    buttons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            applyFilter(this.dataset.filter);
+        });
+    });
+
+    applyFilter('all');
+});
+</script>
+
 {% endblock content %}

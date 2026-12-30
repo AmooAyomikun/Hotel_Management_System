@@ -70,7 +70,6 @@ def hotel_detail(request, slug):
 def room_type_detail(request, slug, rt_slug):
     hotel = get_object_or_404(Hotel, status="Live", slug=slug)
     room_type = get_object_or_404(RoomType, hotel=hotel, slug=rt_slug)
-    rooms = Room.objects.filter(room_type=room_type, is_available=True)
     room_types = RoomType.objects.filter(hotel=hotel)
 
     id = request.GET.get("hotel-id")
@@ -80,11 +79,31 @@ def room_type_detail(request, slug, rt_slug):
     children = request.GET.get("children")
     room_type_ = request.GET.get("room-type")
 
-    print("ID ==========", id)
-
     if not all([checkin, checkout]):
         messages.warning(request, "Please enter your booking data to check availability.")
         return redirect("hotel:hotel_detail", slug)
+
+    # Find rooms that are already booked (paid + active) with overlapping dates
+    from datetime import datetime as dt
+    checkin_date  = dt.strptime(checkin, "%Y-%m-%d").date()
+    checkout_date = dt.strptime(checkout, "%Y-%m-%d").date()
+
+    # A booking overlaps if: booking.check_in_date < requested checkout
+    #                    AND booking.check_out_date > requested checkin
+    booked_room_ids = Booking.objects.filter(
+        hotel=hotel,
+        room_type=room_type,
+        payment_status="paid",
+        is_active=True,
+        check_in_date__lt=checkout_date,
+        check_out_date__gt=checkin_date,
+    ).values_list("room__id", flat=True)
+
+    # Available = physically available AND not booked in the requested period
+    rooms = Room.objects.filter(
+        room_type=room_type,
+        is_available=True,
+    ).exclude(id__in=booked_room_ids)
 
     context = {
         "hotel": hotel,

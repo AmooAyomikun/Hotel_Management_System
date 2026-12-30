@@ -22,4 +22,6 @@ urlpatterns = [
     path('change-password/',auth_views.PasswordChangeView.as_view(template_name='user_dashboard/password-reset/change-password.html',success_url = '/dashboard/password-changed/'),name='change_password'),
     path("password-changed/", views.password_changed, name="password_changed"),
     path("add_review/", views.add_review, name="add_review"),
+    path("invoice/<booking_id>/", views.invoice, name="invoice"),
+    path("cancel_booking/<booking_id>/", views.cancel_booking, name="cancel_booking"),
 ]

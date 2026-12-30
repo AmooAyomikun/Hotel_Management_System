@@ -65,20 +65,25 @@
                                       <div class="utf_inner_booking_listing_list">
                                         <h5>Children:</h5>
                                         <ul class="utf_booking_listing_list">
-                                          <li class="highlighted">{{ b.num_children }} Adults</li>
+                                          <li class="highlighted">{{ b.num_children }} Children</li>
                                         </ul>
                                       </div>
                                    
                                     <div class="utf_inner_booking_listing_list">
-                                        <h5>Price:</h5>
+                                        <h5>Total Price:</h5>
                                         <ul class="utf_booking_listing_list">
-                                            <li class="highlighted">${{b.total|floatformat:2}}</li>
+                                            <li class="highlighted">₦{{b.total|floatformat:2}}</li>
                                         </ul>
                                     </div>					  					  
                                     </div>
                                 </div>
                                 </div>
                                 <div class=""> <a href="{% url 'user_dashboard:booking_detail' b.booking_id %}" class="button gray reject"><i class="fas fa-eye"></i> View Booking Detail</a> </div>
+                            </li>
+                        {% empty %}
+                            <li style="padding:20px; color:#999; text-align:center;">
+                                <i class="fa fa-calendar" style="font-size:32px; margin-bottom:10px; display:block;"></i>
+                                No paid bookings yet. <a href="{% url 'hotel:index' %}">Browse hotels</a> to make your first booking.
                             </li>
                         {% endfor %}
                       

@@ -1,0 +1,154 @@
+{% extends 'partials/dashboard_base.html' %}
+{% load static %}
+{% block content %}
+
+<div id="dashboard">
+    <a href="#" class="utf_dashboard_nav_responsive"><i class="fa fa-reorder"></i> Dashboard Sidebar Menu</a>
+    {% include 'partials/dashboard_sidebar.html' %}
+    <div class="utf_dashboard_content">
+        <div class="row">
+            <div class="col-lg-10 col-md-12">
+
+                <!-- Print / Back buttons -->
+                <div style="margin-bottom:20px; display:flex; gap:10px;">
+                    <button onclick="window.print()" class="button" style="background:#8400ff; border-color:#8400ff;">
+                        <i class="fa fa-print"></i> Print Invoice
+                    </button>
+                    <a href="{% url 'user_dashboard:booking_detail' booking.booking_id %}" class="button border">
+                        <i class="fa fa-arrow-left"></i> Back to Booking
+                    </a>
+                </div>
+
+                <!-- Invoice card -->
+                <div id="invoice-print-area" style="background:#fff; border:1px solid #eee; border-radius:8px; padding:40px; box-shadow:0 2px 15px rgba(0,0,0,0.07);">
+
+                    <!-- Header -->
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:35px; padding-bottom:25px; border-bottom:2px solid #8400ff;">
+                        <div>
+                            <h2 style="color:#8400ff; margin:0 0 5px 0;">BOOKING INVOICE</h2>
+                            <p style="color:#888; margin:0; font-size:13px;">{{ booking.date|date:"d F Y, g:i A" }}</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:22px; font-weight:700; color:#333;">{{ booking.hotel.name }}</div>
+                            <div style="color:#888; font-size:13px;">{{ booking.hotel.address }}</div>
+                            <div style="color:#888; font-size:13px;">{{ booking.hotel.mobile }} · {{ booking.hotel.email }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Invoice meta -->
+                    <div class="row" style="margin-bottom:30px;">
+                        <div class="col-md-6">
+                            <h5 style="color:#555; margin-bottom:10px; text-transform:uppercase; font-size:12px; letter-spacing:1px;">Billed To</h5>
+                            <p style="margin:0; font-size:16px; font-weight:600;">{{ booking.full_name }}</p>
+                            <p style="margin:0; color:#666;">{{ booking.email }}</p>
+                            <p style="margin:0; color:#666;">{{ booking.phone }}</p>
+                        </div>
+                        <div class="col-md-6" style="text-align:right;">
+                            <h5 style="color:#555; margin-bottom:10px; text-transform:uppercase; font-size:12px; letter-spacing:1px;">Invoice Details</h5>
+                            <p style="margin:0;"><strong>Booking ID:</strong> {{ booking.booking_id }}</p>
+                            <p style="margin:0;"><strong>Status:</strong>
+                                <span style="color:{% if booking.payment_status == 'paid' %}#27ae60{% elif booking.payment_status == 'cancelled' %}#e74c3c{% else %}#f39c12{% endif %}; font-weight:600; text-transform:uppercase;">
+                                    {{ booking.payment_status }}
+                                </span>
+                            </p>
+                            <p style="margin:0;"><strong>Date Issued:</strong> {{ booking.date|date:"d M Y" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Stay details -->
+                    <div style="background:#f8f4ff; border-radius:6px; padding:20px; margin-bottom:25px;">
+                        <h5 style="color:#555; margin-bottom:15px; text-transform:uppercase; font-size:12px; letter-spacing:1px;">Stay Details</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <p style="margin:0; color:#888; font-size:13px;">Check-in</p>
+                                <p style="margin:0; font-weight:600;">{{ booking.check_in_date }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p style="margin:0; color:#888; font-size:13px;">Check-out</p>
+                                <p style="margin:0; font-weight:600;">{{ booking.check_out_date }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p style="margin:0; color:#888; font-size:13px;">Duration</p>
+                                <p style="margin:0; font-weight:600;">{{ booking.total_days }} night(s)</p>
+                            </div>
+                            <div class="col-md-3">
+                                <p style="margin:0; color:#888; font-size:13px;">Guests</p>
+                                <p style="margin:0; font-weight:600;">{{ booking.num_adults }} adult(s), {{ booking.num_children }} child(ren)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Line items table -->
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:25px;">
+                        <thead>
+                            <tr style="background:#8400ff; color:#fff;">
+                                <th style="padding:12px 15px; text-align:left;">Room</th>
+                                <th style="padding:12px 15px; text-align:center;">Room No.</th>
+                                <th style="padding:12px 15px; text-align:center;">Nights</th>
+                                <th style="padding:12px 15px; text-align:right;">Price/Night</th>
+                                <th style="padding:12px 15px; text-align:right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in booking.room.all %}
+                            <tr style="border-bottom:1px solid #f0f0f0;">
+                                <td style="padding:12px 15px;">{{ r.room_type.type }}</td>
+                                <td style="padding:12px 15px; text-align:center;">{{ r.room_number }}</td>
+                                <td style="padding:12px 15px; text-align:center;">{{ booking.total_days }}</td>
+                                <td style="padding:12px 15px; text-align:right;">₦{{ r.room_type.price|floatformat:2 }}</td>
+                                <td style="padding:12px 15px; text-align:right;">₦{% widthratio r.room_type.price 1 booking.total_days %}.00</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <!-- Totals -->
+                    <div style="max-width:300px; margin-left:auto;">
+                        <table style="width:100%; border-collapse:collapse;">
+                            <tr style="border-top:1px solid #eee;">
+                                <td style="padding:8px 0; color:#666;">Subtotal</td>
+                                <td style="padding:8px 0; text-align:right;">₦{{ booking.before_discount|floatformat:2 }}</td>
+                            </tr>
+                            {% if booking.saved and booking.saved > 0 %}
+                            <tr>
+                                <td style="padding:8px 0; color:#27ae60;">Coupon Discount</td>
+                                <td style="padding:8px 0; text-align:right; color:#27ae60;">- ₦{{ booking.saved|floatformat:2 }}</td>
+                            </tr>
+                            {% endif %}
+                            <tr style="border-top:2px solid #8400ff;">
+                                <td style="padding:12px 0; font-size:18px; font-weight:700;">Total Paid</td>
+                                <td style="padding:12px 0; text-align:right; font-size:18px; font-weight:700; color:#8400ff;">₦{{ booking.total|floatformat:2 }}</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Footer note -->
+                    <div style="margin-top:35px; padding-top:20px; border-top:1px solid #eee; text-align:center; color:#aaa; font-size:13px;">
+                        Thank you for booking with {{ booking.hotel.name }}. For enquiries, contact {{ booking.hotel.email }} or {{ booking.hotel.mobile }}.
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    /* Hide everything on the page */
+    body * { visibility: hidden; }
+    /* Show only the invoice area and its children */
+    #invoice-print-area, #invoice-print-area * { visibility: visible; }
+    #invoice-print-area {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 20px !important;
+    }
+}
+</style>
+
+{% endblock content %}

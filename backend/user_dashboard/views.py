@@ -1,4 +1,4 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.db import models
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -18,8 +18,12 @@ def get_notifications(user):
 
 @login_required
 def dashboard(request):
-    bookings = Booking.objects.filter(user=request.user)
-    total_spent = Booking.objects.filter(user=request.user, payment_status="paid").aggregate(amount=models.Sum('total'))
+    # Only show paid bookings for accuracy
+    bookings = Booking.objects.filter(user=request.user, payment_status="paid").order_by('-date')
+    total_spent = bookings.aggregate(amount=models.Sum('total'))
+    # Safely default None to 0
+    if total_spent['amount'] is None:
+        total_spent['amount'] = 0
     noti = get_notifications(request.user)
 
     context = {
@@ -32,7 +36,7 @@ def dashboard(request):
 
 @login_required
 def bookings(request):
-    bookings = Booking.objects.filter(user=request.user, payment_status="paid")
+    bookings = Booking.objects.filter(user=request.user, payment_status="paid").order_by('-date')
     noti = get_notifications(request.user)
 
     context = {
@@ -44,7 +48,8 @@ def bookings(request):
 
 @login_required
 def booking_detail(request, booking_id):
-    booking = Booking.objects.get(booking_id=booking_id, user=request.user, payment_status="paid")
+    # Use get_object_or_404 — no crash on bad IDs or wrong user
+    booking = get_object_or_404(Booking, booking_id=booking_id, user=request.user)
     noti = get_notifications(request.user)
 
     context = {
@@ -56,11 +61,12 @@ def booking_detail(request, booking_id):
 
 @login_required
 def notifications(request):
-    notifications = Notification.objects.filter(user=request.user, seen=False)
+    # Pass all notifications so the template can filter client-side
+    all_notifications = Notification.objects.filter(user=request.user)
     noti = get_notifications(request.user)
 
     context = {
-        "notifications": notifications,
+        "notifications": all_notifications,
         "noti": noti,
     }
     return render(request, "user_dashboard/notifications.html", context)
@@ -72,14 +78,18 @@ def notification_mark_as_seen(request, id):
     if noti:
         noti.seen = True
         noti.save()
-        messages.success(request, "Notification marked as seen.")
+    # Return JSON for AJAX calls, redirect for normal GET
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({"status": "ok"})
     return redirect("user_dashboard:notifications")
 
 
 @login_required
 def wallet(request):
     bookings = Booking.objects.filter(user=request.user, payment_status="paid")
-    total_spent = Booking.objects.filter(user=request.user, payment_status="paid").aggregate(amount=models.Sum('total'))
+    total_spent = bookings.aggregate(amount=models.Sum('total'))
+    if total_spent['amount'] is None:
+        total_spent['amount'] = 0
     wallet_balance = request.user.profile.wallet
     noti = get_notifications(request.user)
 
@@ -94,30 +104,31 @@ def wallet(request):
 
 @login_required
 def bookmark(request):
-    bookmark = Bookmark.objects.filter(user=request.user)
+    bookmarks = Bookmark.objects.filter(user=request.user)
     noti = get_notifications(request.user)
 
     return render(request, "user_dashboard/bookmark.html", {
-        "bookmark": bookmark,
+        "bookmark": bookmarks,
         "noti": noti,
     })
 
 
 @login_required
 def delete_bookmark(request, bid):
-    bookmark = Bookmark.objects.filter(bid=bid)
+    # Scoped to request.user so users can only delete their own bookmarks
+    bookmark = get_object_or_404(Bookmark, bid=bid, user=request.user)
     bookmark.delete()
-    messages.success(request, "Bookmark Deleted")
+    messages.success(request, "Bookmark deleted.")
     return redirect("user_dashboard:bookmark")
 
 
 def add_to_bookmark(request):
     id = request.GET.get('id')
-    hotel = Hotel.objects.get(id=id)
+    hotel = get_object_or_404(Hotel, id=id)
     if request.user.is_authenticated:
         bookmark = Bookmark.objects.filter(user=request.user, hotel=hotel)
         if bookmark.exists():
-            Bookmark.objects.get(user=request.user, hotel=hotel).delete()
+            bookmark.first().delete()
             return JsonResponse({"data": "Bookmark Deleted", "icon": "success"})
         else:
             Bookmark.objects.create(user=request.user, hotel=hotel)
@@ -128,7 +139,7 @@ def add_to_bookmark(request):
 
 @login_required
 def profile(request):
-    profile = Profile.objects.get(user=request.user)
+    profile = get_object_or_404(Profile, user=request.user)
     noti = get_notifications(request.user)
 
     if request.method == "POST":
@@ -138,7 +149,7 @@ def profile(request):
         if u_form.is_valid() and p_form.is_valid():
             u_form.save()
             p_form.save()
-            messages.success(request, "Profile Updated Successfully")
+            messages.success(request, "Profile updated successfully.")
             return redirect("user_dashboard:profile")
     else:
         u_form = UserUpdateForm(instance=request.user)
@@ -167,15 +178,67 @@ def add_review(request):
     if not all([id, rating, review]):
         return JsonResponse({"data": "Missing fields.", "icon": "error"})
 
-    hotel = Hotel.objects.get(id=id)
+    hotel = get_object_or_404(Hotel, id=id)
+
+    # Validate rating is a valid integer within the RATING choices
+    try:
+        rating_int = int(rating)
+        if rating_int not in range(1, 6):
+            raise ValueError
+    except (ValueError, TypeError):
+        return JsonResponse({"data": "Invalid rating value.", "icon": "error"})
 
     if Review.objects.filter(user=request.user, hotel=hotel).exists():
         return JsonResponse({"data": "You have already reviewed this hotel.", "icon": "warning"})
 
     Review.objects.create(
         user=request.user,
-        rating=rating,
+        rating=rating_int,
         hotel=hotel,
         review=review,
+        active=True,
     )
     return JsonResponse({"data": "Review submitted — thank you!", "icon": "success"})
+
+
+@login_required
+def invoice(request, booking_id):
+    booking = get_object_or_404(Booking, booking_id=booking_id, user=request.user)
+    noti = get_notifications(request.user)
+    context = {
+        "booking": booking,
+        "noti": noti,
+    }
+    return render(request, "user_dashboard/invoice.html", context)
+
+
+@login_required
+def cancel_booking(request, booking_id):
+    booking = get_object_or_404(Booking, booking_id=booking_id, user=request.user)
+
+    if booking.payment_status == "cancelled":
+        messages.warning(request, "This booking has already been cancelled.")
+        return redirect("user_dashboard:booking_detail", booking_id)
+
+    if booking.payment_status != "paid":
+        messages.error(request, "Only paid bookings can be cancelled.")
+        return redirect("user_dashboard:booking_detail", booking_id)
+
+    # Restore room availability
+    for room in booking.room.all():
+        room.is_available = True
+        room.save()
+
+    booking.payment_status = "cancelled"
+    booking.is_active = False
+    booking.save()
+
+    # Create a cancellation notification
+    Notification.objects.create(
+        booking=booking,
+        user=request.user,
+        type="Booking Cancelled",
+    )
+
+    messages.success(request, f"Booking #{booking.booking_id} has been cancelled successfully.")
+    return redirect("user_dashboard:bookings")

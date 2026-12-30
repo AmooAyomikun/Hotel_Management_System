@@ -46,6 +46,13 @@ def check_room_availability(request):
         if 'selection_data_obj' in request.session:
             del request.session['selection_data_obj']
 
+        # Clean up any abandoned "processing" bookings for this user
+        if request.user.is_authenticated:
+            Booking.objects.filter(
+                user=request.user,
+                payment_status="processing",
+            ).delete()
+
         return HttpResponseRedirect(url_with_params)
 
 # @require_POST

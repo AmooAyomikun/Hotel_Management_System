@@ -14,7 +14,7 @@
                     <div class="utf_dashboard_stat color-1">
                         <div class="utf_dashboard_stat_content">
                             <h4>{{bookings.count}}</h4>
-                            <span>Total Paid Bookings</span>
+                            <span>Total Bookings</span>
                         </div>
                         <div class="utf_dashboard_stat_icon"><i class="fas fa-check"></i></div>
                     </div>
@@ -26,7 +26,7 @@
                             <h4>₦{{total_spent.amount|floatformat:2}}</h4>
                             <span>Total Spent</span>
                         </div>
-                        <div class="utf_dashboard_stat_icon"><i class="fa-solid fa-naira-sign"></i></i></div>
+                        <div class="utf_dashboard_stat_icon"><i class="fa fa-money"></i></div>
                     </div>
                 </div>
 
@@ -52,7 +52,8 @@
                                         <th>S/N</th>
                                         <th>Hotel Name</th>
                                         <th>Total Rooms</th>
-                                        <th>Booking Date</th>
+                                        <th>Check-in Date</th>
+                                        <th>Check-out Date</th>
                                         <th>Payment Status</th>
                                         <th>View Booking</th>
                                     </tr>
@@ -64,10 +65,13 @@
                                             <td>{{forloop.counter}}</td>
                                             <td>{{ b.hotel.name }}</td>
                                             <td>{{ b.room.all.count }}</td>
-                                            <td>{{b.date}}</td>
+                                            <td>{{ b.check_in_date }}</td>
+                                            <td>{{ b.check_out_date }}</td>
                                             <td><span class="badge text-uppercase">{{ b.payment_status }}</span></td>
                                             <td><a href="{% url 'user_dashboard:booking_detail' b.booking_id%}" class="button gray"><i class="fa fa-eye"></i> View</a></td>
                                         </tr>
+                                    {% empty %}
+                                        <tr><td colspan="7" style="text-align:center; color:#999; padding:20px;">No paid bookings yet.</td></tr>
                                     {% endfor %}
                                     
                                 </tbody>
@@ -86,7 +90,7 @@
                                         <li><span>Order Number:-</span> {{b.booking_id}}</li>
                                         <li><span>Date:-</span> {{b.date|date:"d M, Y"}}</li>
                                     </ul>
-                                    <div class="buttons-to-right"> <a href="" class="button gray"><i class="fas fa-arrow-right"></i> Invoice</a> </div>
+                                <div class="buttons-to-right"> <a href="{% url 'user_dashboard:booking_detail' b.booking_id %}" class="button gray"><i class="fas fa-arrow-right"></i> View Detail</a> </div>
                                 </li>
                             {% endfor %}
                         </ul>
